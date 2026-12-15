@@ -127,6 +127,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;transition:opacity 1.2s ease}
 #amb{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
 #amb video,#amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+#amb video{filter:blur(3px);transform:scale(1.03)}
 #amb .on{opacity:1}
 #amb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,transparent 22%,transparent 42%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.92) 100%)}
 #amb img.kb{animation:kb 24s linear forwards}
@@ -140,6 +141,22 @@ body.ambient #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 </style>
 <div id="amb" aria-hidden="true"><img id="ambI" alt=""><video id="ambV" playsinline preload="none"></video></div>
 <button id="ambSnd" aria-label="Activer le son">🔊</button>
+<style>
+#ss{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity 1.8s cubic-bezier(.4,0,.2,1);overflow:hidden}
+#ss img.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+#ss img.sl.on{opacity:1;animation:ssz 10s linear forwards}
+#ss img.sl.alt.on{animation-name:ssz2}
+@keyframes ssz{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.8%,-1.2%)}}
+@keyframes ssz2{from{transform:scale(1.14) translate(1.5%,-1%)}to{transform:scale(1.04) translate(0,0)}}
+#ss::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0,transparent 24%,transparent 44%,rgba(0,0,0,.55) 64%,rgba(0,0,0,.92) 100%)}
+#ssLogo{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:2;height:clamp(64px,12vh,130px);width:auto;display:none;filter:drop-shadow(0 4px 18px rgba(0,0,0,.5))}
+#ssLogo.has{display:block}
+body.saver #ss{opacity:1}
+body.saver .card,body.saver #wtop,body.saver #wbot,body.saver .arrow,body.saver #nav,body.saver #burger,body.saver #demo,body.saver #fx,body.saver #right{opacity:0!important;pointer-events:none}
+#right{transition:opacity .8s ease}
+body.saver #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+</style>
+<div id="ss" aria-hidden="true"><img class="sl" id="ssA" alt=""><img class="sl alt" id="ssB" alt=""><img id="ssLogo" class="has" src="logo.png" alt="DEMAIN" onerror="this.classList.remove('has')"></div>
 <section id="info" aria-live="polite">
   <div>
     <h1 id="title" class="wide"></h1>
@@ -150,6 +167,7 @@ body.ambient #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
     <div class="row">
       <button class="rb" id="bList" aria-pressed="false" aria-label="Ajouter à ma liste"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
       <button class="rb" id="bStar" aria-pressed="false" aria-label="Favori"><svg viewBox="0 0 20 20"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor" opacity=".9"/></svg></button>
+      <button class="rb" id="bTrail" aria-label="Bande-annonce" title="Bande-annonce"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button>
       <div id="tech"><span id="res"></span><span id="lang"></span></div>
     </div>
     <div class="row" id="cast"></div>
@@ -615,14 +633,21 @@ const FX={col:'#7ff0e4',vx:0,push(d){this.vx+=-Math.sign(d)*Math.min(3,Math.abs(
   requestAnimationFrame(tick);
 }
 
-/* ---------- Mode ambiance : bande-annonce après 10 s d'inactivité ---------- */
-const AMB={timer:0,on:false,key:'',hls:null,sess:'',vol:0,kb:0,done:false};
+/* ---------- Bande-annonce à la demande (bouton) ---------- */
+const AMB={timer:0,on:false,key:'',hls:null,sess:'',vol:0,kb:0,done:false,since:0,px:null};
 const ambV=$('#ambV'),ambI=$('#ambI');
 function idleOk(){return S.list.length&&!$('#player').classList.contains('open')&&!$('#sheet').classList.contains('open')&&!$('#drawer').classList.contains('open')&&!document.querySelector('.menu.open')&&document.activeElement!==$('#q')}
+const IDLE=5*60*1000;
 function poke(e){
-  if(e&&e.target&&e.target.closest&&e.target.closest('#ambSnd'))return;
-  if(AMB.on||AMB.key)exitAmbient();
-  clearTimeout(AMB.timer);AMB.timer=setTimeout(enterAmbient,10000);
+  if(e&&e.target&&e.target.closest&&e.target.closest('#ambSnd,#bTrail'))return;
+  if(SS.on)exitSaver();
+  if(AMB.on||AMB.key){
+    // laisse la bande-annonce démarrer : on ignore la seconde qui suit le clic et les micro-mouvements
+    const grace=performance.now()-AMB.since<1500;
+    const small=e&&e.type==='pointermove'&&AMB.px&&Math.hypot(e.clientX-AMB.px[0],e.clientY-AMB.px[1])<28;
+    if(!grace&&!small)exitAmbient();
+  }
+  clearTimeout(AMB.timer);AMB.timer=setTimeout(enterSaver,IDLE);
 }
 ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,poke,{capture:true,passive:true}));
 function fadeVol(to,ms,done){
@@ -631,8 +656,8 @@ function fadeVol(to,ms,done){
   AMB.vol=requestAnimationFrame(st);
 }
 function showAmb(){if(!AMB.key||AMB.key!==cur()?.key)return;AMB.on=true;document.body.classList.add('ambient')}
-async function enterAmbient(){
-  if(!idleOk())return;const it=cur();AMB.key=it.key;
+async function enterAmbient(px){
+  const it=cur();if(!it)return;AMB.key=it.key;AMB.since=performance.now();AMB.px=px||null;
   let tk=null;
   if(S.src==='plex'){
     try{
@@ -647,16 +672,16 @@ async function enterAmbient(){
       AMB.sess='ba'+Math.random().toString(36).slice(2,10);
       const q=new URLSearchParams({path:'/library/metadata/'+tk,mediaIndex:0,partIndex:0,protocol:'hls',fastSeek:1,directPlay:0,directStream:1,directStreamAudio:1,videoQuality:90,maxVideoBitrate:8000,videoResolution:'1920x1080',audioBoost:100,session:AMB.sess,'X-Plex-Session-Identifier':AMB.sess,'X-Plex-Client-Identifier':cid,'X-Plex-Product':'Plex Web','X-Plex-Platform':'Chrome','X-Plex-Device':'Windows','X-Plex-Token':S.cfg.token});
       const src=S.cfg.url.replace(/\/+$/,'')+'/video/:/transcode/universal/start.m3u8?'+q;
-      if(Hls.isSupported()){AMB.hls=new Hls({maxBufferLength:30});AMB.hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)stillAmb(it)});AMB.hls.loadSource(src);AMB.hls.attachMedia(ambV)}
+      if(Hls.isSupported()){AMB.hls=new Hls({maxBufferLength:30});AMB.hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){exitAmbient(true);toast('Bande-annonce illisible')}});AMB.hls.loadSource(src);AMB.hls.attachMedia(ambV)}
       else ambV.src=src;
       ambV.muted=false;ambV.volume=0;$('#ambSnd').classList.remove('need');
       ambV.onplaying=()=>{if(AMB.key!==it.key)return;ambV.classList.add('on');showAmb();if(!ambV.muted)fadeVol(.85,2600)};
       ambV.onended=()=>{AMB.done=true;exitAmbient()};
-      try{await ambV.play()}catch(e){ambV.muted=true;$('#ambSnd').classList.add('need');ambV.play().catch(()=>stillAmb(it))}
+      try{await ambV.play()}catch(e){ambV.muted=true;$('#ambSnd').classList.add('need');ambV.play().catch(()=>{exitAmbient(true);toast('Bande-annonce illisible')})}
       return;
     }catch(e){}
   }
-  stillAmb(it);
+  AMB.key='';toast(S.src==='plex'?'Pas de bande-annonce pour ce film':'Pas de bande-annonce en mode démo');
 }
 /* Pas de bande-annonce : l'image du film en plein écran, avec un lent zoom, puis retour */
 function stillAmb(it){
@@ -672,9 +697,51 @@ function exitAmbient(now){
   if(was&&S.src==='plex')fetch(purl('/video/:/transcode/universal/stop?session='+was)).catch(()=>{});
   AMB.sess='';
   if(now||ambV.paused||ambV.muted)setTimeout(stop,now?0:1600);else fadeVol(0,700,()=>setTimeout(stop,900));
-  if(AMB.done){AMB.done=false;clearTimeout(AMB.timer)}
+  AMB.done=false;
 }
 $('#ambSnd').onclick=()=>{ambV.muted=false;ambV.volume=0;fadeVol(.85,1800);$('#ambSnd').classList.remove('need')};
+$('#bTrail').onclick=e=>{if(SS.on)exitSaver();enterAmbient([e.clientX,e.clientY])};
+
+/* ---------- Écran de veille : 5 min d'inactivité ---------- */
+const SS={on:false,pick:[],pickAt:0,i:0,t:0,front:'ssA'};
+const ssArt=it=>it.art||demoArt(it);
+function pickFive(){
+  const pool=S.all.filter(x=>ssArt(x));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  SS.pick=pool.slice(0,5);SS.pickAt=Date.now();SS.i=0;
+}
+function enterSaver(){
+  if(!idleOk()||AMB.on||AMB.key)return;
+  if(!SS.pick.length||Date.now()-SS.pickAt>20*60*1000)pickFive();
+  if(!SS.pick.length)return;
+  SS.on=true;slide(true);
+}
+function slide(first){
+  if(!SS.on)return;
+  if(Date.now()-SS.pickAt>20*60*1000)pickFive();   // nouvelle sélection toutes les 20 minutes
+  const it=SS.pick[SS.i%SS.pick.length];SS.i++;
+  const next=SS.front==='ssA'?'ssB':'ssA',el=$('#'+next),prev=$('#'+SS.front);
+  el.onload=()=>{
+    if(!SS.on)return;
+    el.classList.remove('on');el.offsetWidth;el.classList.add('on');prev.classList.remove('on');SS.front=next;
+    if(first)document.body.classList.add('saver');
+    saverInfo(it);
+    if(it.cols||it.thumb)tone(it).then(t=>{if(SS.on){const st=document.documentElement.style;st.setProperty('--c',t[0]);st.setProperty('--c2',t[1])}});
+    clearTimeout(SS.t);SS.t=setTimeout(()=>slide(false),8000);
+  };
+  el.onerror=()=>{clearTimeout(SS.t);SS.t=setTimeout(()=>slide(first),300)};
+  el.src=ssArt(it);
+}
+function saverInfo(it){
+  $('#title').textContent=it.title;$('#dur').textContent=fmt(it.min);$('#age').textContent=it.age;$('#yr').textContent=it.year;
+  const s=it.summary||'',cut=s.length>230?s.slice(0,s.lastIndexOf(' ',225))+'…':s;$('#syn').textContent=cut;
+  for(const[i,el]of[$('#title'),document.querySelector('.meta'),$('#syn')].entries())el.animate?.([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:900,delay:200+i*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+}
+function exitSaver(){
+  SS.on=false;clearTimeout(SS.t);document.body.classList.remove('saver');
+  setTimeout(()=>{if(!SS.on)for(const x of document.querySelectorAll('#ss img.sl'))x.classList.remove('on')},1800);
+  S.shown='';bgKey='';showInfo();
+}
 poke();
 
 /* ---------- Menus ---------- */
