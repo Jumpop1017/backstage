@@ -24,7 +24,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 
 <style>
 #app{position:fixed;inset:0;overflow:hidden}
-#bgx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;opacity:.5;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 9dvh,transparent 15dvh,transparent 58dvh,#000 70dvh);mask-image:linear-gradient(180deg,#000 0,#000 9dvh,transparent 15dvh,transparent 58dvh,#000 70dvh)}
+#bgx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.55}
+#wtop,#wbot{display:none}
+#shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,color-mix(in oklab,var(--night) 55%,transparent) 0,transparent 16%,transparent 52%,color-mix(in oklab,var(--night) 70%,transparent) 72%,var(--night) 100%)}
 /* rendu en petit puis agrandi : le flou coûte presque rien, même pour une vidéo */
 .bgl{position:absolute;left:37%;top:37%;width:26%;height:26%;object-fit:cover;transform:scale(4.1);filter:blur(4px) saturate(1.15);opacity:0;transition:opacity 1s ease}
 .bgl.on{opacity:1}
@@ -33,7 +35,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #wbot{bottom:0;height:40dvh;transition:height .3s,opacity 1s ease;z-index:3;filter:drop-shadow(0 -12px 18px rgba(0,20,24,.35))}
 </style>
 <div id="app">
-<div id="bgx" aria-hidden="true"><img class="bgl" id="bgA" alt=""><img class="bgl" id="bgB" alt=""></div>
+<div id="bgx" aria-hidden="true"><img class="bgl" id="bgA" alt=""><img class="bgl" id="bgB" alt=""></div><div id="shade" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <svg id="wtop" class="wave" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0H1440V178C1230,204 960,202 720,178C470,154 250,150 0,176Z" style="fill:var(--teal)"/></svg>
@@ -141,6 +143,8 @@ body.ambient #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 </style>
 <div id="amb" aria-hidden="true"><img id="ambI" alt=""><video id="ambV" playsinline preload="none"></video></div>
 <button id="ambSnd" aria-label="Activer le son">🔊</button>
+<button id="ambX" aria-label="Fermer la bande-annonce">✕</button>
+<style>#ambX{position:fixed;top:22px;left:24px;z-index:9;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:22px;display:none;place-items:center;backdrop-filter:blur(8px);transition:background .2s}#ambX:hover{background:rgba(0,0,0,.75)}body.ambient #ambX{display:grid}</style>
 <style>
 #ss{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity 1.8s cubic-bezier(.4,0,.2,1);overflow:hidden}
 #ss img.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
@@ -594,6 +598,7 @@ stage.addEventListener('wheel',e=>{
   clearTimeout(stage._w);stage._w=setTimeout(()=>wacc=0,180);
 },{passive:false});
 document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('ambient')||AMB.key){if(e.key==='Escape')exitAmbient();return}
   if($('#player').classList.contains('open')){
     if(e.key==='Escape'&&!document.fullscreenElement){closePlayer();return}
     if(e.target===vid)return;
@@ -643,12 +648,6 @@ const IDLE=5*60*1000;
 function poke(e){
   if(e&&e.target&&e.target.closest&&e.target.closest('#ambSnd,#bTrail'))return;
   if(SS.on)exitSaver();
-  if(AMB.on||AMB.key){
-    // laisse la bande-annonce démarrer : on ignore la seconde qui suit le clic et les micro-mouvements
-    const grace=performance.now()-AMB.since<1500;
-    const small=e&&e.type==='pointermove'&&AMB.px&&Math.hypot(e.clientX-AMB.px[0],e.clientY-AMB.px[1])<28;
-    if(!grace&&!small)exitAmbient();
-  }
   clearTimeout(AMB.timer);AMB.timer=setTimeout(enterSaver,IDLE);
 }
 ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,poke,{capture:true,passive:true}));
@@ -702,6 +701,7 @@ function exitAmbient(now){
   AMB.done=false;
 }
 $('#ambSnd').onclick=()=>{ambV.muted=false;ambV.volume=0;fadeVol(.85,1800);$('#ambSnd').classList.remove('need')};
+$('#ambX').onclick=()=>exitAmbient();
 $('#bTrail').onclick=e=>{if(SS.on)exitSaver();enterAmbient([e.clientX,e.clientY])};
 
 /* ---------- Écran de veille : 5 min d'inactivité ---------- */
