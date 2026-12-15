@@ -513,8 +513,9 @@ async function finishLogin(){
    (réseau local, accès distant, relais) sont essayées en même temps, la première qui répond gagne. */
 async function probe(url,token){
   const u=url.replace(/\/+$/,'')+`/identity?X-Plex-Token=${encodeURIComponent(token)}&X-Plex-Client-Identifier=${cid}`;
-  const r=await fetch(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(6000)});
-  if(!r.ok)throw new Error('HTTP '+r.status);return url;
+  let r;try{r=await fetch(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(7000)})}
+  catch(e){throw new Error(e&&e.name==='TimeoutError'?'pas de réponse':'bloqué ou injoignable')}
+  if(!r.ok)throw new Error('refusé (HTTP '+r.status+')');return url;
 }
 async function findRoute(token){
   const res=await tv('/resources?includeHttps=1&includeRelay=1',null,token);
@@ -523,20 +524,22 @@ async function findRoute(token){
   const tk=srv.accessToken||token,https=location.protocol==='https:';
   const ok=c=>!(https&&c.protocol!=='https');           // une page https ne peut pas parler à une adresse http
   const direct=(srv.connections||[]).filter(c=>!c.relay&&ok(c)),relay=(srv.connections||[]).filter(c=>c.relay&&ok(c));
-  let url=null;
-  try{url=await Promise.any(direct.map(c=>probe(c.uri,tk)))}catch(e){}
-  if(!url&&relay.length){try{url=await Promise.any(relay.map(c=>probe(c.uri,tk)))}catch(e){}}
-  if(!url)throw new Error(`${srv.name} injoignable (PC éteint, en veille, ou accès distant coupé)`);
+  let url=null;const diag=[];
+  const tryAll=list=>Promise.any(list.map(c=>probe(c.uri,tk).catch(e=>{diag.push(`${c.local?'Réseau local':c.relay?'Relais Plex':'Accès distant'} ${c.address}:${c.port} → ${e.message}`);throw e})));
+  try{url=await tryAll(direct)}catch(e){}
+  if(!url&&relay.length){try{url=await tryAll(relay)}catch(e){}}
+  S.diag=[`Serveur : ${srv.name} (${srv.presence?'en ligne pour Plex':'hors ligne pour Plex'})`,`Adresses trouvées : ${(srv.connections||[]).length}, utilisables depuis cette page : ${direct.length+relay.length}`,...diag];
+  if(!url)throw new Error(`${srv.name} injoignable`);
   return{url,token:tk,name:srv.name,relay:relay.some(c=>c.uri===url)};
 }
 async function discover(token){
   const st=$('#connState');
   try{
     st.textContent='Recherche de ton serveur…';
-    const rt=await findRoute(token);S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;
+    S.diag=null;const rt=await findRoute(token);S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;
     st.textContent=`Serveur ${rt.name} trouvé${rt.relay?' (via le relais Plex, qualité limitée)':''}.`;
     return connect();
-  }catch(e){st.textContent='Connexion impossible : '+e.message+'.';toast('Serveur Plex injoignable')}
+  }catch(e){st.innerHTML=`<b>Connexion impossible :</b> ${esc(e.message)}.${S.diag?'<br>'+S.diag.map(esc).join('<br>'):''}`;toast('Serveur Plex injoignable : '+e.message);openDrawer()}
 }
 /* Reste connecté : si l'adresse actuelle ne répond plus (tu sors de chez toi, le réseau change…),
    une nouvelle route est cherchée sans recharger la page ni perdre où tu en es. */
