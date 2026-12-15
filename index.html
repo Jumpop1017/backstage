@@ -17,6 +17,10 @@ body{margin:0;background:linear-gradient(180deg,var(--teal) 0%,var(--teal2) 60%,
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .wide{font-family:Archivo,system-ui,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase}
+button,.av,a.btn{transition:scale .28s cubic-bezier(.3,1.6,.5,1)}
+:where(button,.av,a.btn):active{scale:.9;transition-duration:.08s}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{scale:.86}50%{scale:1.09}78%{scale:.98}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -73,7 +77,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #stage{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
 #stage.drag .card{transition:none}
-.card{position:absolute;left:50%;top:var(--bt,90px);width:var(--cw,300px);height:var(--ch,450px);z-index:1;background:var(--ui2);border-inline:2px solid var(--deep);cursor:pointer;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .6s ease,opacity .6s ease;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;-webkit-user-drag:none}
+.card{position:absolute;left:50%;top:var(--bt,90px);width:var(--cw,300px);height:var(--ch,450px);z-index:1;background:var(--ui2);border-inline:2px solid var(--deep);cursor:pointer;transition:transform .75s cubic-bezier(.3,1.18,.45,1),filter .6s ease,opacity .6s ease;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;-webkit-user-drag:none}
 .card::after{content:"";position:absolute;inset:-2px;pointer-events:none;border-radius:3px;box-shadow:0 0 0 2px var(--acc),0 0 46px color-mix(in oklab,var(--acc) 45%,transparent),0 34px 70px rgba(0,0,0,.6);opacity:0;transition:opacity .45s ease}
 .card.fresh{transition:none}
 .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.card svg{width:100%;height:100%;display:block}
@@ -405,7 +409,7 @@ function layout(dx=0){
   requestAnimationFrame(()=>{for(const c of stage.querySelectorAll('.fresh'))c.classList.remove('fresh')});
 }
 let rz;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>layout())});
-function go(d){if(!S.list.length)return;const n=Math.max(0,Math.min(S.list.length-1,S.sel+d));if(n!==S.sel)FX.push(n-S.sel);S.sel=n;render()}
+function go(d){if(!S.list.length)return;const n=Math.max(0,Math.min(S.list.length-1,S.sel+d));if(n!==S.sel){FX.push(n-S.sel);haptic(6)}S.sel=n;render()}
 new ResizeObserver(()=>layout()).observe(stage);
 
 /* ---------- Infos du film ---------- */
@@ -741,6 +745,17 @@ function exitSaver(){
   S.shown='';bgKey='';showInfo();
 }
 poke();
+
+/* ---------- Rebond + retour haptique ---------- */
+const haptic=(()=>{
+  // Android : vibration courte. iPhone (Safari 18+) : un interrupteur caché déclenche le retour haptique natif.
+  let lab=null;
+  try{lab=document.createElement('label');lab.style.cssText='position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none';lab.setAttribute('aria-hidden','true');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;lab.appendChild(i);document.body.appendChild(lab)}catch(_){}
+  return (ms=10)=>{try{if(navigator.vibrate){navigator.vibrate(ms);return}}catch(_){}try{lab&&lab.click()}catch(_){}};
+})();
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.av,a.btn');if(b)haptic(9)},{capture:true,passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.av,a.btn');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')},{capture:true});
+document.addEventListener('animationend',e=>{if(e.animationName==='pop')e.target.classList.remove('pop')});
 
 /* ---------- Menus ---------- */
 function menus(){
