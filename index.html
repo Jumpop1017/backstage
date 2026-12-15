@@ -378,6 +378,7 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 #player.land{inset:auto;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 #pLand{display:none}
 @media (hover:none) and (pointer:coarse){#pLand{display:grid}}
+#pQ{flex:none;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 13px 'Nunito Sans';padding:0 12px}
 #ptop button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:20px;flex:none}
 #pTitle{flex:1;font-size:clamp(16px,2vw,24px)}
 #pSub{font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
@@ -386,7 +387,7 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 </style>
 <div id="player" role="dialog" aria-label="Lecteur vidéo">
   <video id="vid" controls playsinline></video>
-  <div id="ptop"><button id="pBack" aria-label="Fermer le lecteur">←</button><div id="pTitle" class="wide"></div><span id="pSub" hidden>Sous-titres forcés</span><button id="pLand" aria-label="Passer en paysage" title="Paysage"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 4.5a8 8 0 0 1 10 0M15 3l2 1.5-2 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pFs" aria-label="Plein écran">⛶</button></div>
+  <div id="ptop"><button id="pBack" aria-label="Fermer le lecteur">←</button><div id="pTitle" class="wide"></div><span id="pSub" hidden>Sous-titres forcés</span><select id="pQ" aria-label="Qualité"><option value="auto">Auto</option><option value="orig">Originale</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select><button id="pLand" aria-label="Passer en paysage" title="Paysage"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 4.5a8 8 0 0 1 10 0M15 3l2 1.5-2 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pFs" aria-label="Plein écran">⛶</button></div>
   <div id="pMsg"></div>
 </div>
 </div>
@@ -543,13 +544,14 @@ async function findRoute(token){
   if(!url&&relay.length){try{url=await tryAll(relay)}catch(e){}}
   S.diag=[`Serveur : ${srv.name} (${srv.presence?'en ligne pour Plex':'hors ligne pour Plex'})`,`Adresses trouvées : ${(srv.connections||[]).length}, utilisables depuis cette page : ${direct.length+relay.length}`,...diag];
   if(!url)throw new Error(`${srv.name} injoignable`);
-  return{url,token:tk,name:srv.name,relay:relay.some(c=>c.uri===url)};
+  const used=(srv.connections||[]).find(c=>c.uri===url)||{};
+  return{url,token:tk,name:srv.name,relay:!!used.relay,local:!!used.local};
 }
 async function discover(token){
   const st=$('#connState');
   try{
     st.textContent='Recherche de ton serveur…';
-    S.diag=null;const rt=await findRoute(token);S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;
+    S.diag=null;const rt=await findRoute(token);S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;S.local=rt.local;
     st.textContent=`Serveur ${rt.name} trouvé${rt.relay?' (via le relais Plex, qualité limitée)':''}.`;
     return connect();
   }catch(e){st.innerHTML=`<b>Connexion impossible :</b> ${esc(e.message)}.${S.diag?'<br>'+S.diag.map(esc).join('<br>'):''}`;toast('Serveur Plex injoignable : '+e.message);openDrawer()}
@@ -560,7 +562,7 @@ let reroutingP=null;
 async function reroute(){
   const acct=store.get('acct',null);if(!acct||S.src!=='plex')return;
   if(reroutingP)return reroutingP;
-  reroutingP=(async()=>{try{const rt=await findRoute(acct);const changed=rt.url!==S.cfg.url;S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;store.set('cfg',S.cfg);
+  reroutingP=(async()=>{try{const rt=await findRoute(acct);const changed=rt.url!==S.cfg.url;S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;S.local=rt.local;store.set('cfg',S.cfg);
     if(changed){$('#demo').textContent=rt.relay?'Plex · relais':'Plex · connecté';toast(rt.relay?'Connexion via le relais Plex':'Connexion Plex rétablie')}}catch(e){$('#demo').textContent='Plex · hors ligne'}finally{reroutingP=null}})();
   return reroutingP;
 }
@@ -762,12 +764,17 @@ let hlsLoad;function needHls(){return hlsLoad||(hlsLoad=new Promise((ok,ko)=>{co
 function pmsg(t){const m=$('#pMsg');m.textContent=t||'';m.classList.toggle('on',!!t)}
 const tc=sec=>{sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 function canDirect(md){return md&&md.part&&['mp4','m4v','mov'].includes(md.container)&&md.v==='h264'&&['aac','mp3'].includes(md.a)}
+/* Qualité : « Auto » = original chez toi, 1080p 8 Mbit/s dehors ; on descend tout seul si ça coupe */
+const QUAL=[{id:'orig',label:'Originale',br:200000,res:''},{id:'1080',label:'1080p',br:8000,res:'1920x1080'},{id:'720',label:'720p',br:4000,res:'1280x720'},{id:'480',label:'480p',br:1500,res:'720x480'}];
+function curQual(){const pick=store.get('qual','auto');if(pick!=='auto')return QUAL.find(x=>x.id===pick)||QUAL[1];
+  if(P.qi!=null)return QUAL[P.qi];return S.local===false||S.relay?(S.relay?QUAL[3]:QUAL[1]):QUAL[0]}
 function hlsUrl(it,kind){
-  const q=new URLSearchParams({path:'/library/metadata/'+it.key,mediaIndex:0,partIndex:0,protocol:'hls',fastSeek:1,directPlay:0,directStream:1,directStreamAudio:1,videoQuality:100,maxVideoBitrate:40000,subtitleSize:100,audioBoost:100,subtitles:'burn',copyts:1,hasMDE:1,location:'lan',session:P.sess,'X-Plex-Session-Identifier':P.sess,'X-Plex-Client-Identifier':cid,'X-Plex-Product':'Plex Web','X-Plex-Platform':'Chrome','X-Plex-Device':'Windows','X-Plex-Token':S.cfg.token});
+  const ql=curQual(),local=S.local!==false&&!S.relay;
+  const q=new URLSearchParams({path:'/library/metadata/'+it.key,mediaIndex:0,partIndex:0,protocol:'hls',fastSeek:1,directPlay:0,directStream:ql.id==='orig'?1:0,directStreamAudio:1,videoQuality:ql.id==='orig'?100:75,maxVideoBitrate:ql.br,...(ql.res?{videoResolution:ql.res}:{}),autoAdjustQuality:0,mediaBufferSize:102400,subtitleSize:100,audioBoost:100,subtitles:'burn',copyts:1,hasMDE:1,location:local?'lan':'wan',session:P.sess,'X-Plex-Session-Identifier':P.sess,'X-Plex-Client-Identifier':cid,'X-Plex-Product':'Plex Web','X-Plex-Platform':'Chrome','X-Plex-Device':'Windows','X-Plex-Token':S.cfg.token});
   return S.cfg.url.replace(/\/+$/,'')+'/video/:/transcode/universal/'+kind+'?'+q;
 }
 async function play(it,fromStart){
-  closeAll();exitAmbient(true);if(P.it!==it)P.retry=false;P.it=it;P.sess='bs'+Math.random().toString(36).slice(2,10);
+  closeAll();exitAmbient(true);if(P.it!==it){P.retry=false;P.qi=null;P.stalls=[]}P.it=it;$('#pQ').value=store.get('qual','auto');if(P.hls){P.hls.destroy();P.hls=null}if(P.sess&&S.src==='plex')fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});P.sess='bs'+Math.random().toString(36).slice(2,10);
   $('#pTitle').textContent=it.title;$('#pSub').hidden=true;$('#player').classList.add('open');pmsg('Chargement…');wake();
   if(!matchMedia('(pointer:coarse)').matches)$('#player').requestFullscreen?.().catch(()=>{});
   vid.poster=it.art||'';
@@ -789,7 +796,7 @@ async function play(it,fromStart){
       fetch(hlsUrl(it,'decision'),{headers:{Accept:'application/json'}}).catch(()=>{});
       const src=hlsUrl(it,'start.m3u8');
       if(Hls.isSupported()){
-        P.hls=new Hls({startPosition:start>5?start:-1,maxBufferLength:30,maxMaxBufferLength:120,startFragPrefetch:true,testBandwidth:false,abrEwmaDefaultEstimate:8e6,manifestLoadingMaxRetry:6,manifestLoadingRetryDelay:500,levelLoadingRetryDelay:500,fragLoadingRetryDelay:400,backBufferLength:60});
+        P.hls=new Hls({startPosition:start>5?start:-1,maxBufferLength:S.local===false?90:30,maxMaxBufferLength:S.local===false?240:120,startFragPrefetch:true,testBandwidth:false,abrEwmaDefaultEstimate:8e6,manifestLoadingMaxRetry:6,manifestLoadingRetryDelay:500,levelLoadingRetryDelay:500,fragLoadingRetryDelay:400,backBufferLength:60});
         P.hls.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal)return;
           if(d.type==='networkError'&&!P.retry){P.retry=true;const t=vid.currentTime;pmsg('Reconnexion…');P.hls.destroy();P.hls=null;reroute().then(()=>{it.offset=t*1000;play(it,false)});return}
           pmsg('Lecture impossible ('+(d.details||d.type)+').');P.hls.destroy();P.hls=null});
@@ -832,7 +839,14 @@ function wake(){const p=$('#player');p.classList.remove('idle');clearTimeout(P.i
 $('#player').addEventListener('pointermove',wake);
 $('#player').addEventListener('pointerdown',e=>{const was=$('#player').classList.contains('idle');wake();if(was&&e.pointerType!=='mouse')e.stopPropagation()},true);
 vid.addEventListener('playing',()=>{pmsg('');wake()});
-vid.addEventListener('waiting',()=>pmsg('Chargement…'));
+vid.addEventListener('waiting',()=>{pmsg('Chargement…');
+  if(S.src!=='plex'||!P.hls||vid.currentTime<2||store.get('qual','auto')!=='auto')return;
+  const n=performance.now();P.stalls=(P.stalls||[]).filter(t=>n-t<60000);P.stalls.push(n);
+  const qi=QUAL.indexOf(curQual());
+  if(P.stalls.length>=3&&qi<QUAL.length-1){P.stalls=[];P.qi=qi+1;const t=vid.currentTime;toast('Qualité réduite à '+QUAL[P.qi].label+' pour éviter les coupures');restartAt(t)}
+});
+function restartAt(t){const it=P.it;if(!it)return;it.offset=t*1000;const keep=P.qi;P.restart=true;play(it,false).then(()=>{P.restart=false});P.qi=keep}
+$('#pQ').onchange=e=>{store.set('qual',e.target.value);P.qi=null;if(P.it&&S.src==='plex'){toast('Qualité : '+e.target.selectedOptions[0].text);restartAt(vid.currentTime)}};
 vid.addEventListener('pause',()=>{report('paused');wake()});
 vid.addEventListener('ended',()=>{report('stopped');if(P.it)P.it.offset=0;closePlayer()});
 vid.addEventListener('error',()=>{if(!P.hls&&!P.demo&&$('#player').classList.contains('open'))pmsg('Ce fichier ne peut pas être lu directement par le navigateur.')});
