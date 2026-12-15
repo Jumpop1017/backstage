@@ -435,7 +435,7 @@ const cid=store.get('cid',null)||(()=>{const c='bs-'+Math.random().toString(36).
 
 /* ---------- Plex API ---------- */
 function purl(path,extra=''){const u=S.cfg.url.replace(/\/+$/,'');return `${u}${path}${path.includes('?')?'&':'?'}X-Plex-Token=${encodeURIComponent(S.cfg.token)}&X-Plex-Client-Identifier=${cid}&X-Plex-Product=Backstage${extra}`}
-async function pget(path,method){const r=await fetch(purl(path),{method:method||'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(8000)});if(!r.ok)throw new Error('HTTP '+r.status);return method?null:(await r.json()).MediaContainer}
+async function pget(path,method){let r;try{r=await fetch(purl(path),{method:method||'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(8000)})}catch(e){if(typeof reroute==='function')reroute();throw e}if(!r.ok)throw new Error('HTTP '+r.status);return method?null:(await r.json()).MediaContainer}
 const img=(p,w,h)=>p?(p.startsWith('http')?p:purl('/photo/:/transcode',`&width=${w}&height=${h}&minSize=1&upscale=1&url=${encodeURIComponent(p)}`)):'';
 const ageOf=cr=>{if(!cr)return 'TP';const m=String(cr).match(/(\d{1,2})/);return m?'-'+m[1]:'TP'};
 const resOf=v=>!v?'—':v==='4k'?'4K':/^\d+$/.test(v)?(+v>=720?'HD':'SD'):v.toUpperCase();
@@ -450,10 +450,10 @@ async function connect(){
     if(!S.libs.length)throw new Error('aucune bibliothèque de films');
     S.src='plex';store.set('cfg',S.cfg);
     await loadLib(S.libs.find(l=>l.key===store.get('lib'))||S.libs[0]);
-    st.textContent='Connecté à ton serveur Plex.';$('#demo').textContent='Plex · connecté';closeAll();
+    st.textContent='Connecté à ton serveur Plex.';$('#demo').textContent=S.relay?'Plex · relais':'Plex · connecté';closeAll();
   }catch(e){
     const acct=store.get('acct',null);
-    if(acct&&!S.retried){S.retried=true;return discover(acct)}
+    if(acct&&!S.retried){S.retried=true;const p=discover(acct);setTimeout(()=>S.retried=false,15000);return p}
     st.textContent='Connexion impossible ('+e.message+'). Vérifie l\'adresse et le jeton. Dans l\'aperçu Claude, les connexions externes sont bloquées : ouvre ce fichier sur ton PC.';
     toast('Connexion Plex impossible');
   }
@@ -502,21 +502,52 @@ async function plexLogin(){
     return discover(token);
   }catch(e){st.textContent='Connexion impossible : '+e.message+'.';toast('Connexion Plex impossible')}
 }
+/* Trouve la meilleure adresse du serveur où que tu sois : toutes les adresses connues de Plex
+   (réseau local, accès distant, relais) sont essayées en même temps, la première qui répond gagne. */
+async function probe(url,token){
+  const u=url.replace(/\/+$/,'')+`/identity?X-Plex-Token=${encodeURIComponent(token)}&X-Plex-Client-Identifier=${cid}`;
+  const r=await fetch(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(6000)});
+  if(!r.ok)throw new Error('HTTP '+r.status);return url;
+}
+async function findRoute(token){
+  const res=await tv('/resources?includeHttps=1&includeRelay=1',null,token);
+  const srv=res.filter(x=>String(x.provides).includes('server')).sort((a,b)=>(b.owned?1:0)-(a.owned?1:0))[0];
+  if(!srv)throw new Error('aucun serveur trouvé');
+  const tk=srv.accessToken||token,https=location.protocol==='https:';
+  const ok=c=>!(https&&c.protocol!=='https');           // une page https ne peut pas parler à une adresse http
+  const direct=(srv.connections||[]).filter(c=>!c.relay&&ok(c)),relay=(srv.connections||[]).filter(c=>c.relay&&ok(c));
+  let url=null;
+  try{url=await Promise.any(direct.map(c=>probe(c.uri,tk)))}catch(e){}
+  if(!url&&relay.length){try{url=await Promise.any(relay.map(c=>probe(c.uri,tk)))}catch(e){}}
+  if(!url)throw new Error(`${srv.name} injoignable (PC éteint, en veille, ou accès distant coupé)`);
+  return{url,token:tk,name:srv.name,relay:relay.some(c=>c.uri===url)};
+}
 async function discover(token){
   const st=$('#connState');
   try{
-    const res=await tv('/resources?includeHttps=1&includeRelay=1',null,token);
-    const srv=res.filter(x=>String(x.provides).includes('server')).sort((a,b)=>(b.owned?1:0)-(a.owned?1:0))[0];
-    if(!srv)throw new Error('aucun serveur trouvé');
-    const rank=c=>(c.local?0:2)+(c.protocol==='https'?0:1)+(c.relay?4:0);
-    const conns=(srv.connections||[]).slice().sort((a,b)=>rank(a)-rank(b));
-    for(const c of conns){
-      S.cfg={url:c.uri,token:srv.accessToken||token};
-      try{await pget('/identity');st.textContent=`Serveur ${srv.name} trouvé.`;return connect()}catch(e){}
-    }
-    throw new Error(`serveur ${srv.name} injoignable depuis cette page`);
-  }catch(e){st.textContent='Connexion impossible : '+e.message+'.';toast('Connexion Plex impossible')}
+    st.textContent='Recherche de ton serveur…';
+    const rt=await findRoute(token);S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;
+    st.textContent=`Serveur ${rt.name} trouvé${rt.relay?' (via le relais Plex, qualité limitée)':''}.`;
+    return connect();
+  }catch(e){st.textContent='Connexion impossible : '+e.message+'.';toast('Serveur Plex injoignable')}
 }
+/* Reste connecté : si l'adresse actuelle ne répond plus (tu sors de chez toi, le réseau change…),
+   une nouvelle route est cherchée sans recharger la page ni perdre où tu en es. */
+let reroutingP=null;
+async function reroute(){
+  const acct=store.get('acct',null);if(!acct||S.src!=='plex')return;
+  if(reroutingP)return reroutingP;
+  reroutingP=(async()=>{try{const rt=await findRoute(acct);const changed=rt.url!==S.cfg.url;S.cfg={url:rt.url,token:rt.token};S.relay=rt.relay;store.set('cfg',S.cfg);
+    if(changed){$('#demo').textContent=rt.relay?'Plex · relais':'Plex · connecté';toast(rt.relay?'Connexion via le relais Plex':'Connexion Plex rétablie')}}catch(e){$('#demo').textContent='Plex · hors ligne'}finally{reroutingP=null}})();
+  return reroutingP;
+}
+async function healthCheck(){
+  if(S.src!=='plex'||document.hidden)return;
+  try{await probe(S.cfg.url,S.cfg.token)}catch(e){reroute()}
+}
+setInterval(healthCheck,45000);
+addEventListener('online',()=>reroute());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)healthCheck()});
 $('#plexLogin').onclick=plexLogin;
 
 /* ---------- Liste filtrée ---------- */
@@ -703,7 +734,7 @@ function hlsUrl(it,kind){
   return S.cfg.url.replace(/\/+$/,'')+'/video/:/transcode/universal/'+kind+'?'+q;
 }
 async function play(it,fromStart){
-  closeAll();exitAmbient(true);P.it=it;P.sess='bs'+Math.random().toString(36).slice(2,10);
+  closeAll();exitAmbient(true);if(P.it!==it)P.retry=false;P.it=it;P.sess='bs'+Math.random().toString(36).slice(2,10);
   $('#pTitle').textContent=it.title;$('#pSub').hidden=true;$('#player').classList.add('open');pmsg('Chargement…');wake();
   try{await $('#player').requestFullscreen?.()}catch(e){}
   const start=fromStart?0:(it.offset||0)/1000;
@@ -725,7 +756,9 @@ async function play(it,fromStart){
       const src=hlsUrl(it,'start.m3u8');
       if(Hls.isSupported()){
         P.hls=new Hls({startPosition:start>5?start:-1,maxBufferLength:60});
-        P.hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){pmsg('Lecture impossible ('+(d.details||d.type)+').');P.hls.destroy();P.hls=null}});
+        P.hls.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal)return;
+          if(d.type==='networkError'&&!P.retry){P.retry=true;const t=vid.currentTime;pmsg('Reconnexion…');P.hls.destroy();P.hls=null;reroute().then(()=>{it.offset=t*1000;play(it,false)});return}
+          pmsg('Lecture impossible ('+(d.details||d.type)+').');P.hls.destroy();P.hls=null});
         P.hls.loadSource(src);P.hls.attachMedia(vid);
       }else if(vid.canPlayType('application/vnd.apple.mpegurl')){vid.src=src}
       else throw new Error('navigateur non compatible');
@@ -1176,7 +1209,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ---------- Démarrage ---------- */
 S.all=demoItems();S.sel=2;apply();renderLibs();
-if(S.cfg.url&&S.cfg.token)connect();
+{const acct=store.get('acct',null);if(acct)discover(acct);else if(S.cfg.url&&S.cfg.token)connect()}
 document.fonts?.ready.then(layout);
 }
 </script>
