@@ -12,7 +12,7 @@
 @property --c2{syntax:'<color>';inherits:true;initial-value:#123c3d}
 :root{color-scheme:dark;--c:#2f8783;--c2:#123c3d;transition:--c .6s ease,--c2 .6s ease;--teal:var(--c);--teal2:color-mix(in oklab,var(--c) 55%,var(--c2));--deep:color-mix(in oklab,var(--c2) 72%,black);--night:color-mix(in oklab,var(--c2) 30%,#020606);--ui:color-mix(in oklab,var(--c) 62%,var(--c2));--ui2:color-mix(in oklab,var(--c2) 82%,white);--panel:color-mix(in oklab,var(--c2) 60%,#030a0b);--hi:color-mix(in oklab,var(--c) 75%,white);--ink:#eaf7f5;--soft:color-mix(in oklab,var(--c) 40%,white);--acc:color-mix(in oklab,var(--c) 45%,white);--bt:8dvh;--bh:66dvh}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+html{overscroll-behavior-y:none}
 body{margin:0;background:#06181a;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -53,14 +53,14 @@ button,.av,a.btn{transition:scale .28s cubic-bezier(.3,1.6,.5,1)}
 #burger{position:fixed;top:26px;left:42px;z-index:30;width:48px;height:48px;border-radius:50%;background:var(--ui);box-shadow:0 6px 14px rgba(0,0,0,.3);display:grid;place-items:center}
 #burger span,#burger::before,#burger::after{content:"";display:block;width:22px;height:2.5px;background:#eaf7f5;border-radius:2px}
 #burger{gap:5px;grid-auto-rows:max-content;align-content:center}
-#nav{position:fixed;top:26px;left:50%;transform:translateX(-50%);z-index:30;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:linear-gradient(90deg,var(--hi),var(--teal2));box-shadow:0 8px 18px rgba(0,0,0,.22)}
-#nav>button{font-size:13px;font-weight:800;letter-spacing:.02em;padding:10px 14px;border-radius:999px;display:flex;align-items:center;gap:4px;min-height:44px}
+#nav{position:fixed;top:104px;left:30px;z-index:30;flex-direction:column;align-items:stretch;border-radius:26px !important;padding:8px !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;gap:4px;background:linear-gradient(180deg,var(--hi),var(--teal2));box-shadow:0 8px 18px rgba(0,0,0,.22)}
+#nav>button{font-size:13px;font-weight:800;letter-spacing:.02em;padding:10px 14px;border-radius:18px;display:flex;align-items:center;gap:10px;min-height:46px;text-align:left}
 #nav>button:hover,#nav>button[aria-expanded=true]{background:rgba(0,0,0,.14)}
-#nav svg{width:10px;height:10px}
-#q{width:0;opacity:0;border:0;background:rgba(0,0,0,.18);color:var(--ink);border-radius:999px;font:600 16px "Nunito Sans";padding:0;transition:width .3s,opacity .3s,padding .3s;height:36px}
-#nav.searching #q{width:min(46vw,220px);opacity:1;padding:0 14px}
+#nav svg{width:18px;height:18px;flex:none}
+#q{position:absolute;left:calc(100% + 10px);bottom:8px;width:0;opacity:0;border:0;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.4);color:var(--ink);border-radius:999px;font:600 16px "Nunito Sans";padding:0;transition:width .35s cubic-bezier(.3,1.3,.5,1),opacity .3s,padding .3s;height:46px}
+#nav.searching #q{width:min(60vw,280px);opacity:1;padding:0 16px}
 #demo{position:fixed;top:34px;right:36px;z-index:30;font-size:13px;font-weight:700;background:rgba(3,18,22,.35);padding:8px 14px;border-radius:999px;min-height:36px}
-.menu{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:31;width:min(92vw,360px);background:var(--panel);border-radius:20px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:none}
+.menu{position:fixed;top:104px;left:196px;z-index:31;width:min(92vw,360px);background:var(--panel);border-radius:20px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:none}
 .menu.open{display:block}
 .menu h4{margin:6px 0 8px;font-size:13px;color:var(--soft);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -69,9 +69,9 @@ button,.av,a.btn{transition:scale .28s cubic-bezier(.3,1.6,.5,1)}
 </style>
 <button id="burger" aria-label="Menu"><span></span></button>
 <div id="nav">
-  <button data-m="filter" aria-expanded="false">FILTRER <svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
-  <button data-m="sort" aria-expanded="false">TRIER <svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
-  <button id="sbtn">RECHERCHER</button>
+  <button data-m="filter" aria-expanded="false" aria-label="Filtrer"><svg viewBox="0 0 20 20"><path d="M3 5h14M6 10h8M9 15h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span class="nl">FILTRER</span></button>
+  <button data-m="sort" aria-expanded="false" aria-label="Trier"><svg viewBox="0 0 20 20"><path d="M6 3v14M6 17l-3-3M6 17l3-3M14 17V3M14 3l-3 3M14 3l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="nl">TRIER</span></button>
+  <button id="sbtn" aria-label="Rechercher"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="nl">RECHERCHER</span></button>
   <input id="q" type="search" placeholder="Titre, acteur…" aria-label="Rechercher">
 </div>
 <button id="demo">Démo · films fictifs</button>
@@ -97,18 +97,22 @@ button,.av,a.btn{transition:scale .28s cubic-bezier(.3,1.6,.5,1)}
 .arrow svg{width:14px;height:14px}
 </style>
 <style>
-#rowT{position:absolute;left:42px;top:96px;z-index:6;margin:0;font-size:17px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#rowT{position:absolute;left:0;right:0;top:36px;z-index:6;margin:0;text-align:center;font-size:17px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);pointer-events:none}
 #toGrid{position:absolute;left:50%;top:calc(var(--bt,96px) + var(--ch,450px) + 40px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #toGrid svg{width:12px;height:12px;animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 3px}}
 .card .pg,.tile .pg{position:absolute;left:8px;right:8px;bottom:8px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;z-index:1}
 .card .pg i,.tile .pg i{display:block;height:100%;background:var(--acc)}
 body.ambient #rowT,body.saver #rowT,body.ambient #toGrid,body.saver #toGrid{opacity:0;pointer-events:none}
-@media (max-width:760px),(orientation:portrait){#rowT{left:18px;top:74px;font-size:15px}#toGrid{display:none}}
+@media (max-width:760px),(orientation:portrait){#rowT{top:84px;font-size:15px}#toGrid{display:none}}
 #topfade{position:fixed;left:0;right:0;top:0;height:104px;z-index:29;pointer-events:none;opacity:0;transition:opacity .4s ease;background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 60%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 body.scrolled #topfade{opacity:1}
 body.scrolled #demo{opacity:0;pointer-events:none}
-#grid{scroll-margin-top:84px}
+/* Passage carrousel -> grille : le carrousel recule, la grille arrive comme un panneau */
+#app{touch-action:none}
+#stage{translate:0 calc(var(--p,0) * 16vh);scale:calc(1 - var(--p,0) * .14);opacity:calc(1 - var(--p,0) * .95)}
+#info{translate:0 calc(var(--p,0) * 9vh);opacity:calc(1 - var(--p,0) * 1.3)}
+#rowT,#toGrid,.arrow{opacity:calc(1 - var(--p,0) * 1.8)}
 </style>
 <div id="topfade" aria-hidden="true"></div>
 <h2 id="rowT">Continuer à regarder</h2>
@@ -142,10 +146,13 @@ body.scrolled #demo{opacity:0;pointer-events:none}
 #play{display:none}
 @media (max-width:760px),(orientation:portrait){
  #burger{top:16px;left:16px}
- #nav{top:16px;left:auto;right:16px;transform:none;padding:3px 4px}
- #nav>button{padding:8px 9px;font-size:12px}
- #demo{top:auto;bottom:auto;right:auto;left:50%;transform:translateX(-50%);top:74px;font-size:12px}
- .menu{top:76px}
+ #nav{top:128px;left:10px;padding:5px !important;border-radius:24px !important}
+ #nav>button{padding:0;justify-content:center;width:44px;min-height:44px}
+ #nav .nl{display:none}
+ .arrow{display:none}
+ #demo{top:24px;right:16px;font-size:12px}
+ .menu{top:128px;left:70px;width:min(calc(100vw - 84px),360px)}
+ #q{bottom:5px}
  .arrow{top:35%}
  #info{grid-template-columns:1fr;padding:0 18px 22px;gap:14px}
  .meta{margin-left:4px}#syn{margin-left:2px}
@@ -271,11 +278,14 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 </div>
 
 <style>
-#grid{position:relative;z-index:3;padding:34px 42px 80px;background:linear-gradient(180deg,rgba(0,0,0,.82) 0,rgba(0,0,0,.5) 260px,rgba(0,0,0,.42) 100%);min-height:60vh}
+#grid{position:relative;z-index:3;margin-top:-34px;padding:104px 42px 80px 210px;min-height:100dvh;border-radius:34px 34px 0 0;background:linear-gradient(180deg,color-mix(in oklab,var(--c2) 45%,#04090a) 0,rgba(4,9,10,.9) 340px,rgba(4,9,10,.84) 100%);box-shadow:0 -28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+#grid::before{content:"";position:absolute;top:12px;left:50%;width:54px;height:5px;margin-left:-27px;border-radius:5px;background:rgba(255,255,255,.28)}
+#gridHead{translate:0 calc((1 - var(--gp,1)) * 40px);opacity:var(--gp,1)}
 #gridHead{display:flex;align-items:baseline;gap:12px;margin:0 0 20px}
 #gridHead h2{margin:0;font-size:clamp(24px,2.6vw,34px)}
 #gCount{color:var(--soft);font-weight:700}
-#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:26px 20px}
+#tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:28px 20px}
+@media (max-width:1180px){#tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .tile{position:relative;cursor:pointer;opacity:0;translate:0 26px;scale:.96;transition:opacity .7s ease,translate .8s cubic-bezier(.22,1,.36,1),scale .8s cubic-bezier(.3,1.3,.5,1)}
 .tile.in{opacity:1;translate:0 0;scale:1}
 .tile .ph{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--ui2);box-shadow:0 10px 26px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.3,1.5,.5,1),box-shadow .45s ease}
@@ -285,7 +295,7 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 @media (hover:hover){.tile:hover .ph{transform:translateY(-8px) scale(1.04);box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 2px var(--acc)}}
 .tile:active .ph{transform:scale(.95)}
 #gEmpty{color:var(--soft);font-weight:700;display:none;padding:30px 0}
-@media (max-width:760px){#grid{padding:26px 16px 60px}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}.tile b{font-size:13px}}
+@media (max-width:760px){#grid{padding:92px 14px 60px 70px;border-radius:26px 26px 0 0}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}.tile b{font-size:13px}}
 body.saver #grid,body.ambient #grid{visibility:hidden}
 </style>
 <section id="grid" aria-label="Tous les films"><div id="gridHead"><h2 class="wide" style="font-size:clamp(22px,2.4vw,32px)">Tous les films</h2><span id="gCount"></span></div><div id="tiles"></div><p id="gEmpty">Aucun film ne correspond à ta recherche.</p></section>
@@ -838,8 +848,49 @@ $('#tiles').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=tileAt(e
 let hovT=0,hovK='';
 $('#tiles').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const it=tileAt(e);if(!it||it.key===hovK)return;hovK=it.key;clearTimeout(hovT);hovT=setTimeout(()=>tone(it).then(t=>{if(hovK===it.key)paint(t)}),90)});
 $('#tiles').addEventListener('pointerleave',()=>{hovK='';clearTimeout(hovT);const c=cur();if(c)tone(c).then(t=>{if(!hovK)paint(t)})});
-addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>innerHeight*.55),{passive:true});
-$('#toGrid').onclick=()=>$('#grid').scrollIntoView({behavior:'smooth'});
+/* ---------- Passage marqué entre le carrousel et la grille ---------- */
+const appEl=$('#app'),gridEl=$('#grid');
+const G=()=>gridEl.offsetTop;
+let snapping=false,cool=0,sRaf=0;
+function onScroll(){
+  if(sRaf)return;sRaf=requestAnimationFrame(()=>{sRaf=0;
+    const g=G(),p=Math.max(0,Math.min(1,scrollY/g));
+    appEl.style.setProperty('--p',p.toFixed(4));
+    gridEl.style.setProperty('--gp',Math.max(0,Math.min(1,(p-.45)/.5)).toFixed(4));
+    document.body.classList.toggle('scrolled',p>.55);
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function snapTo(y){
+  if(snapping)return;const y0=scrollY,d=y-y0;if(Math.abs(d)<2)return;
+  snapping=true;haptic(12);const T=Math.min(1050,650+Math.abs(d)*.35),t0=performance.now();
+  const st=t=>{const k=Math.min(1,(t-t0)/T);scrollTo({top:y0+d*ease(k),behavior:'instant'});if(k<1)requestAnimationFrame(st);else{snapping=false;cool=performance.now()}};
+  requestAnimationFrame(st);
+}
+const inHero=()=>scrollY<G()-4,atGridTop=()=>Math.abs(scrollY-G())<=4;
+const busy=()=>snapping||performance.now()-cool<450||document.body.classList.contains('saver')||document.body.classList.contains('ambient')||$('#sheet').classList.contains('open')||$('#drawer').classList.contains('open')||$('#player').classList.contains('open');
+addEventListener('wheel',e=>{
+  if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey)return;
+  const hero=inHero(),top=atGridTop();
+  if(!hero&&!(top&&e.deltaY<0))return;
+  e.preventDefault();if(busy())return;
+  if(Math.abs(e.deltaY)<6)return;
+  if(e.deltaY>0&&hero)snapTo(G());else if(e.deltaY<0)snapTo(0);
+},{passive:false});
+let ty=null;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(ty===null)return;const dy=e.touches[0].clientY-ty;if(inHero()||(atGridTop()&&dy>0))e.cancelable&&e.preventDefault()},{passive:false});
+addEventListener('touchend',e=>{
+  if(ty===null)return;const dy=(e.changedTouches[0]?.clientY??ty)-ty;ty=null;if(busy())return;
+  if(inHero()&&dy<-45)snapTo(G());else if((inHero()||atGridTop())&&dy>45)snapTo(0);
+},{passive:true});
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||busy())return;
+  if(['PageDown','ArrowDown',' '].includes(e.key)&&inHero()){e.preventDefault();snapTo(G())}
+  else if(['PageUp','ArrowUp'].includes(e.key)&&atGridTop()){e.preventDefault();snapTo(0)}
+});
+$('#toGrid').onclick=()=>snapTo(G());
 
 /* ---------- Menus ---------- */
 function menus(){
@@ -853,7 +904,7 @@ $('#m-sort').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s){S
 document.querySelectorAll('#nav>button[data-m]').forEach(b=>b.onclick=()=>{const m=$('#m-'+b.dataset.m),o=!m.classList.contains('open');closeMenus();m.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
 function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));document.querySelectorAll('#nav>button[data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 $('#sbtn').onclick=()=>{const n=$('#nav'),on=!n.classList.contains('searching');n.classList.toggle('searching',on);closeMenus();if(on)$('#q').focus();else{$('#q').value='';S.q='';apply()}};
-$('#q').oninput=e=>{S.q=e.target.value;apply();if(S.q&&scrollY<innerHeight*.6)$('#grid').scrollIntoView({behavior:'smooth'})};
+$('#q').oninput=e=>{S.q=e.target.value;apply();if(S.q&&inHero())snapTo(G())};
 stage.addEventListener('pointerdown',closeMenus);
 
 /* ---------- Tiroir ---------- */
