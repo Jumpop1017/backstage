@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap">
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#2f8783}
-:root{color-scheme:dark;--c:#2f8783;transition:--c .9s ease;--teal:var(--c);--teal2:color-mix(in oklab,var(--c) 88%,black);--deep:color-mix(in oklab,var(--c) 38%,black);--night:color-mix(in oklab,var(--c) 10%,#020909);--ui:color-mix(in oklab,var(--c) 66%,black);--ui2:color-mix(in oklab,var(--c) 48%,black);--panel:color-mix(in oklab,var(--c) 30%,#030c0d);--hi:color-mix(in oklab,var(--c) 75%,white);--ink:#eaf7f5;--soft:color-mix(in oklab,var(--c) 40%,white);--acc:color-mix(in oklab,var(--c) 45%,white);--bt:8dvh;--bh:66dvh}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#123c3d}
+:root{color-scheme:dark;--c:#2f8783;--c2:#123c3d;transition:--c .7s ease,--c2 .7s ease;--teal:var(--c);--teal2:color-mix(in oklab,var(--c) 55%,var(--c2));--deep:color-mix(in oklab,var(--c2) 72%,black);--night:color-mix(in oklab,var(--c2) 30%,#020606);--ui:color-mix(in oklab,var(--c) 62%,var(--c2));--ui2:color-mix(in oklab,var(--c2) 82%,white);--panel:color-mix(in oklab,var(--c2) 60%,#030a0b);--hi:color-mix(in oklab,var(--c) 75%,white);--ink:#eaf7f5;--soft:color-mix(in oklab,var(--c) 40%,white);--acc:color-mix(in oklab,var(--c) 45%,white);--bt:8dvh;--bh:66dvh}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:linear-gradient(180deg,var(--teal) 0%,var(--teal2) 60%,var(--deep) 100%);color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
@@ -224,7 +225,7 @@ const DEMO=[
 const demoItems=()=>DEMO.map((d,i)=>({key:'d'+i,title:d[0],year:d[1],min:d[2],age:d[3],res:d[4],lang:d[5],genres:[d[6]],cols:d[7],summary:d[8],cast:d[9].map(n=>({name:n})),added:Date.now()-i*864e5*3,star:false}));
 
 function poster(it){
-  if(it.thumb)return `<img src="${esc(it.thumb)}" alt="Affiche de ${esc(it.title)}" decoding="async">`;
+  if(it.thumb)return `<img src="${esc(it.thumb)}" alt="Affiche de ${esc(it.title)}" decoding="async" crossorigin="anonymous">`;
   const [a,b]=it.cols,id='g'+it.key,w=it.title.split(' ');
   return `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Affiche de ${esc(it.title)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${id})"/><circle cx="100" cy="205" r="44" fill="${b}" opacity=".85"/><circle cx="100" cy="205" r="50" fill="${a}" opacity=".35"/>${[0,1,2,3,4,5].map(i=>`<rect x="0" y="${228+i*8}" width="200" height="${3+i}" fill="${a}" opacity=".8"/>`).join('')}<text x="100" y="${w.length>1?100:112}" text-anchor="middle" font-family="Archivo" font-stretch="125%" font-weight="900" font-size="19" fill="#fff">${w.map((x,i)=>`<tspan x="100" dy="${i?22:0}">${esc(x.toUpperCase())}</tspan>`).join('')}</text><text x="100" y="${(w.length>1?100:112)+(w.length-1)*22+34}" text-anchor="middle" font-family="Nunito Sans" font-size="8" fill="#fff" opacity=".75" letter-spacing="2">${it.year}</text></svg>`;
 }
@@ -379,7 +380,7 @@ function showInfo(){
   $('#bStar').setAttribute('aria-pressed',st);$('#bList').setAttribute('aria-pressed',S.mylist.has(it.key));
   $('#cast').innerHTML=it.cast.slice(0,3).map(avatar).join('')+'<button class="pill" id="castMore" style="font-size:12px;padding:8px 13px">PLUS</button>';
   $('#castMore').onclick=sheet;
-  backdrop(it);
+  backdrop(it);pretone();
   detail(it);
 }
 const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
@@ -393,27 +394,42 @@ function backdrop(it){
   const next=bgFront==='bgA'?'bgB':'bgA',src=posterSrc(it);
   $('#'+next).style.backgroundImage=`url("${src.replace(/"/g,'%22')}")`;
   $('#'+next).classList.add('on');$('#'+bgFront).classList.remove('on');bgFront=next;
-  tone(it).then(c=>{if(cur()===it)document.documentElement.style.setProperty('--c',c)});
+  tone(it).then(t=>{if(cur()===it){const st=document.documentElement.style;st.setProperty('--c',t[0]);st.setProperty('--c2',t[1])}});
 }
 function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]}
 function hex(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1))));return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-const tones={};
+const tones={},FALL=['#2f8783','#123c3d'];
+/* Palette de l'affiche : couleur « vive » (haut du dégradé) + couleur « dominante » (bas). */
+function palette(d){
+  const B={};
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const k=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4);const o=B[k]||(B[k]={n:0,r:0,g:0,b:0});o.n++;o.r+=d[i];o.g+=d[i+1];o.b+=d[i+2]}
+  const sw=Object.values(B).map(o=>{const r=o.r/o.n,g=o.g/o.n,b=o.b/o.n,[h,s,l]=hsl(r,g,b);return{n:o.n,h,s,l}});
+  // regroupe les teintes proches (24 secteurs) pour que la surface compte, pas un seul pixel
+  const H={};for(const w of sw){if(w.l<.07||w.l>.93)continue;const k=w.s<.12?'g':Math.round(w.h/15)%24;const o=H[k]||(H[k]={n:0,h:0,s:0,l:0,vs:0});o.n+=w.n;o.h+=w.h*w.n;o.s+=w.s*w.n;o.l+=w.l*w.n;o.vs+=w.n*w.s**1.6*(1-Math.abs(w.l-.5)*1.3)}
+  const G=Object.entries(H).map(([k,o])=>({grey:k==='g',n:o.n,h:o.h/o.n,s:o.s/o.n,l:o.l/o.n,v:o.vs}));
+  if(!G.length)return FALL;
+  const dom=G.slice().sort((a,b)=>b.n-a.n)[0];
+  const col=G.filter(x=>!x.grey);const vib=col.length?col.sort((a,b)=>b.v-a.v)[0]:dom;
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const grey=vib.grey||vib.s<.12;
+  const top=hex(vib.h,grey?Math.min(vib.s,.1):cl(vib.s*1.15,.4,.85),cl(vib.l,.36,.5));
+  const base=dom.grey||dom.s<.12?{h:vib.h,s:grey?.06:Math.min(.35,vib.s*.5)}:dom;
+  const bot=hex(base.h,cl(base.s,dom.grey?0:.2,.7),cl(dom.l*.6,.12,.24));
+  return[top,bot];
+}
 function tone(it){
   if(tones[it.key])return Promise.resolve(tones[it.key]);
   return new Promise(res=>{
-    const im=new Image();im.crossOrigin='anonymous';
+    const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
     im.onload=()=>{try{
-      const c=document.createElement('canvas');c.width=24;c.height=36;const x=c.getContext('2d');x.drawImage(im,0,0,24,36);
-      const d=x.getImageData(0,0,24,36).data,bins={};
-      for(let i=0;i<d.length;i+=4){const[h,s,l]=hsl(d[i],d[i+1],d[i+2]);if(l<.08||l>.92)continue;const b=Math.round(h/20)%18,w=.15+s*(1-Math.abs(l-.5)*1.4);const o=bins[b]||(bins[b]={w:0,h:0,s:0,l:0});o.w+=w;o.h+=h*w;o.s+=s*w;o.l+=l*w}
-      const top=Object.values(bins).sort((a,b)=>b.w-a.w)[0];
-      if(!top)throw 0;
-      const col=hex(top.h/top.w,Math.min(.62,Math.max(.18,top.s/top.w)),Math.min(.4,Math.max(.28,top.l/top.w)));
-      res(tones[it.key]=col);
-    }catch(e){res('#2f8783')}};
-    im.onerror=()=>res('#2f8783');im.src=posterSrc(it);
+      const c=document.createElement('canvas');c.width=40;c.height=60;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,40,60);
+      res(tones[it.key]=palette(x.getImageData(0,0,40,60).data));
+    }catch(e){res(FALL)}};
+    im.onerror=()=>res(FALL);im.src=posterSrc(it);
   });
 }
+// précharge la couleur des voisins pour que le fondu démarre tout de suite
+function pretone(){for(const o of[-1,1,2])S.list[S.sel+o]&&tone(S.list[S.sel+o])}
 
 function sheet(){
   const it=cur();
