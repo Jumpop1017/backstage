@@ -149,7 +149,9 @@ body.ambient #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 @keyframes ssz{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.8%,-1.2%)}}
 @keyframes ssz2{from{transform:scale(1.14) translate(1.5%,-1%)}to{transform:scale(1.04) translate(0,0)}}
 #ss::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0,transparent 24%,transparent 44%,rgba(0,0,0,.55) 64%,rgba(0,0,0,.92) 100%)}
-#ssLogo{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:2;height:clamp(64px,12vh,130px);width:auto;display:none;filter:drop-shadow(0 4px 18px rgba(0,0,0,.5))}
+#ssLogo{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:2;width:min(56vw,620px);height:auto;display:none;filter:drop-shadow(0 10px 40px rgba(0,0,0,.55));animation:lgo 7s ease-in-out infinite alternate}
+@keyframes lgo{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.035)}}
+@media (max-width:760px),(orientation:portrait){#ssLogo{top:27%;width:72vw}}
 #ssLogo.has{display:block}
 body.saver #ss{opacity:1}
 body.saver .card,body.saver #wtop,body.saver #wbot,body.saver .arrow,body.saver #nav,body.saver #burger,body.saver #demo,body.saver #fx,body.saver #right{opacity:0!important;pointer-events:none}
