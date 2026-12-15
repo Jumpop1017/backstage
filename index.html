@@ -225,7 +225,7 @@ const DEMO=[
 const demoItems=()=>DEMO.map((d,i)=>({key:'d'+i,title:d[0],year:d[1],min:d[2],age:d[3],res:d[4],lang:d[5],genres:[d[6]],cols:d[7],summary:d[8],cast:d[9].map(n=>({name:n})),added:Date.now()-i*864e5*3,star:false}));
 
 function poster(it){
-  if(it.thumb)return `<img src="${esc(it.thumb)}" alt="Affiche de ${esc(it.title)}" decoding="async" crossorigin="anonymous">`;
+  if(it.thumb)return `<img src="${esc(it.thumb)}" alt="Affiche de ${esc(it.title)}" decoding="async">`;
   const [a,b]=it.cols,id='g'+it.key,w=it.title.split(' ');
   return `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Affiche de ${esc(it.title)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${id})"/><circle cx="100" cy="205" r="44" fill="${b}" opacity=".85"/><circle cx="100" cy="205" r="50" fill="${a}" opacity=".35"/>${[0,1,2,3,4,5].map(i=>`<rect x="0" y="${228+i*8}" width="200" height="${3+i}" fill="${a}" opacity=".8"/>`).join('')}<text x="100" y="${w.length>1?100:112}" text-anchor="middle" font-family="Archivo" font-stretch="125%" font-weight="900" font-size="19" fill="#fff">${w.map((x,i)=>`<tspan x="100" dy="${i?22:0}">${esc(x.toUpperCase())}</tspan>`).join('')}</text><text x="100" y="${(w.length>1?100:112)+(w.length-1)*22+34}" text-anchor="middle" font-family="Nunito Sans" font-size="8" fill="#fff" opacity=".75" letter-spacing="2">${it.year}</text></svg>`;
 }
@@ -425,7 +425,7 @@ function tone(it){
       const c=document.createElement('canvas');c.width=40;c.height=60;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,40,60);
       res(tones[it.key]=palette(x.getImageData(0,0,40,60).data));
     }catch(e){res(FALL)}};
-    im.onerror=()=>res(FALL);im.src=posterSrc(it);
+    im.onerror=()=>res(FALL);const src=posterSrc(it);im.src=it.thumb?src+(src.includes('?')?'&':'?')+'bscolor=1':src;
   });
 }
 // précharge la couleur des voisins pour que le fondu démarre tout de suite
