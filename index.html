@@ -485,22 +485,29 @@ async function detail1(it){
 /* ---------- Connexion avec un compte Plex (code PIN officiel) ---------- */
 const TV='https://plex.tv/api/v2',tvq=t=>`X-Plex-Product=Backstage&X-Plex-Client-Identifier=${cid}${t?'&X-Plex-Token='+encodeURIComponent(t):''}`;
 async function tv(path,method,t){const r=await fetch(`${TV}${path}${path.includes('?')?'&':'?'}${tvq(t)}`,{method:method||'GET',headers:{Accept:'application/json'}});if(!r.ok)throw new Error('plex.tv '+r.status);return r.json()}
+/* Connexion Plex dans le même onglet : on part sur plex.tv, puis Plex nous renvoie ici.
+   (Une fenêtre à part restait bloquée sur « about:blank » sur téléphone.) */
 async function plexLogin(){
-  const st=$('#connState'),w=window.open('about:blank','_blank');
+  const st=$('#connState');
   try{
     st.textContent='Ouverture de Plex…';
     const pin=await tv('/pins?strong=true','POST');
-    const url=`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Backstage`;
-    if(w)w.location.href=url;else{st.innerHTML=`Ouvre ce lien pour valider : <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--acc)">connexion Plex</a>`}
-    if(w)st.textContent='Valide la connexion dans l\'onglet Plex…';
-    let token=null;
-    for(let i=0;i<150&&!token;i++){await new Promise(r=>setTimeout(r,2000));const p=await tv(`/pins/${pin.id}?code=${encodeURIComponent(pin.code)}`);token=p.authToken}
-    if(!token)throw new Error('délai dépassé');
-    store.set('acct',token);
-    try{w&&w.close()}catch(e){}
-    st.textContent='Compte validé. Recherche de ton serveur…';
-    return discover(token);
+    store.set('pin',{id:pin.id,code:pin.code,t:Date.now()});
+    const back=location.href.split('#')[0];
+    location.href=`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&forwardUrl=${encodeURIComponent(back)}&context%5Bdevice%5D%5Bproduct%5D=Backstage`;
   }catch(e){st.textContent='Connexion impossible : '+e.message+'.';toast('Connexion Plex impossible')}
+}
+/* Au retour de plex.tv : on récupère le jeton du code validé */
+async function finishLogin(){
+  const pend=store.get('pin',null);if(!pend)return false;
+  if(Date.now()-pend.t>20*60*1000){store.set('pin',null);return false}
+  toast('Connexion à Plex…');
+  for(let i=0;i<12;i++){
+    try{const p=await tv(`/pins/${pend.id}?code=${encodeURIComponent(pend.code)}`);
+      if(p.authToken){store.set('pin',null);store.set('acct',p.authToken);discover(p.authToken);return true}}catch(e){}
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  store.set('pin',null);toast('Connexion Plex non validée');return false;
 }
 /* Trouve la meilleure adresse du serveur où que tu sois : toutes les adresses connues de Plex
    (réseau local, accès distant, relais) sont essayées en même temps, la première qui répond gagne. */
@@ -1209,7 +1216,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ---------- Démarrage ---------- */
 S.all=demoItems();S.sel=2;apply();renderLibs();
-{const acct=store.get('acct',null);if(acct)discover(acct);else if(S.cfg.url&&S.cfg.token)connect()}
+finishLogin().then(done=>{if(done)return;const acct=store.get('acct',null);if(acct)discover(acct);else if(S.cfg.url&&S.cfg.token)connect()});
 document.fonts?.ready.then(layout);
 }
 </script>
