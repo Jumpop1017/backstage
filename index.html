@@ -12,7 +12,7 @@
 @property --c2{syntax:'<color>';inherits:true;initial-value:#123c3d}
 :root{color-scheme:dark;--c:#2f8783;--c2:#123c3d;transition:--c .6s ease,--c2 .6s ease;--teal:var(--c);--teal2:color-mix(in oklab,var(--c) 55%,var(--c2));--deep:color-mix(in oklab,var(--c2) 72%,black);--night:color-mix(in oklab,var(--c2) 30%,#020606);--ui:color-mix(in oklab,var(--c) 62%,var(--c2));--ui2:color-mix(in oklab,var(--c2) 82%,white);--panel:color-mix(in oklab,var(--c2) 60%,#030a0b);--hi:color-mix(in oklab,var(--c) 75%,white);--ink:#eaf7f5;--soft:color-mix(in oklab,var(--c) 40%,white);--acc:color-mix(in oklab,var(--c) 45%,white);--bt:8dvh;--bh:66dvh}
 *{box-sizing:border-box;min-width:0}
-html{overscroll-behavior-y:none}
+html{overscroll-behavior-y:none;scrollbar-gutter:stable}
 body{margin:0;background:#06181a;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -332,6 +332,8 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 .dvd .face,.dvd .ed,.dvd .back,.dvd .tray,.fsh{transition:opacity .3s ease}
 #fiche:not(.show) .dvd .face,#fiche:not(.show) .dvd .ed,#fiche:not(.show) .dvd .back,#fiche:not(.show) .dvd .tray,#fiche:not(.show) .fsh{opacity:0}
 #fiche.show .dvd .face{transition-delay:.18s}
+#fiche.out .wrapc{opacity:0;transition:opacity .16s ease}
+.dvd.measure,.dvd.measure .door{transform:none!important;transition:none!important}
 .fart-wait .art{visibility:hidden}
 .fly{position:fixed;z-index:40;overflow:hidden;pointer-events:none;box-shadow:0 30px 70px rgba(0,0,0,.5);transform-origin:0 0;will-change:transform}
 .fly img,.fly svg{width:100%;height:100%;object-fit:cover;display:block}
@@ -1064,6 +1066,7 @@ function flyRect(html,r0,r1,rad0,rad1,ms,done){
   const sx=r0.width/r1.width,sy=r0.height/r1.height,from=`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${sx},${sy})`;
   const a=f.animate([{transform:from,borderRadius:`${rad0/sx}px / ${rad0/sy}px`},{transform:'none',borderRadius:rad1+'px'}],{duration:ms,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
   a.onfinish=()=>{done&&done();requestAnimationFrame(()=>f.remove())};
+  F.fly={el:f,anim:a};
   return f;
 }
 const visible=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight?r:null};
@@ -1081,27 +1084,28 @@ function openFiche(it,from){
   T3.reset();
   if(r0){
     fCase.classList.add('fart-wait');if(from)from.style.visibility='hidden';
-    void fiche.offsetWidth;const r1=fPo.getBoundingClientRect();
-    flyRect(posterHTML(it),r0,r1,from.classList.contains('card')?4:10,2,480,()=>{fCase.classList.remove('fart-wait');F.busy=false;T3.start()});
+    void fiche.offsetWidth;fCase.classList.add('measure');const r1=fPo.getBoundingClientRect();fCase.classList.remove('measure');
+    flyRect(posterHTML(it),r0,r1,from.classList.contains('card')?4:10,2,480,()=>{F.fly=null;if(!F.open||fiche.classList.contains('out'))return;fCase.classList.remove('fart-wait');F.busy=false;T3.start()});
   }else{fCase.animate?.([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});setTimeout(()=>{F.busy=false;T3.start()},420)}
   requestAnimationFrame(()=>fiche.classList.add('show'));
   setTimeout(()=>$('#fX').focus({preventScroll:true}),400);
 }
 function closeFiche(now){
-  if(!F.open)return;const it=F.it,from=F.from;
+  if(!F.open||F.closing)return;const it=F.it,from=F.from;
   T3.stop();
-  const end=()=>{fiche.classList.remove('open','out','show');fCase.classList.remove('fart-wait','opened');document.documentElement.style.overflow='';if(from)from.style.visibility='';F.open=false;F.busy=false;F.it=null};
+  // une ouverture encore en vol est annulée proprement
+  if(F.fly){F.fly.anim.onfinish=null;F.fly.anim.cancel();F.fly.el.remove();F.fly=null}
+  const end=()=>{fiche.classList.remove('open','out','show');fCase.classList.remove('fart-wait','opened');T3.reset();document.documentElement.style.overflow='';if(from)from.style.visibility='';F.open=false;F.busy=false;F.closing=false;F.it=null};
   if(now){end();return}
-  if(F.busy&&!fiche.classList.contains('show'))return;
-  F.busy=true;haptic(8);
+  F.closing=true;F.busy=true;haptic(8);
   if(from)from.style.visibility='';const r0=visible(from);
-  if(r0){fiche.style.setProperty('--fx',(r0.left+r0.width/2)+'px');fiche.style.setProperty('--fy',(r0.top+r0.height/2)+'px')}
+  // point de départ : la place de l'affiche dans le boîtier, à plat (mesurée sans l'inclinaison)
+  fCase.classList.add('measure');const r1=fPo.getBoundingClientRect();fCase.classList.remove('measure');
   fiche.classList.add('out');fiche.classList.remove('show');
   if(r0){
-    T3.flat();const r1=fPo.getBoundingClientRect();from.style.visibility='hidden';fCase.classList.add('fart-wait');
-    flyRect(posterHTML(it),r1,r0,2,from.classList.contains('card')?4:10,400,()=>{from.style.visibility=''});
-  }else fCase.animate?.([{opacity:1,scale:1},{opacity:0,scale:.92}],{duration:300,fill:'forwards'});
-  setTimeout(end,420);
+    from.style.visibility='hidden';fCase.classList.add('fart-wait');
+    flyRect(posterHTML(it),r1,r0,2,from.classList.contains('card')?4:10,420,()=>{F.fly=null;end()});
+  }else setTimeout(end,340);
 }
 $('#fX').onclick=()=>closeFiche();
 $('#fPlay').onclick=()=>{const it=F.it;closeFiche(true);play(it,false)};
