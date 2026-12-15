@@ -367,12 +367,13 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 #player.idle{cursor:none}
 #ptop button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:20px;flex:none}
 #pTitle{flex:1;font-size:clamp(16px,2vw,24px)}
+#pSub{font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
 #pMsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(90vw,520px);text-align:center;font-weight:700;background:rgba(0,0,0,.6);padding:14px 18px;border-radius:14px;display:none}
 #pMsg.on{display:block}
 </style>
 <div id="player" role="dialog" aria-label="Lecteur vidéo">
   <video id="vid" controls playsinline></video>
-  <div id="ptop"><button id="pBack" aria-label="Fermer le lecteur">←</button><div id="pTitle" class="wide"></div><button id="pFs" aria-label="Plein écran">⛶</button></div>
+  <div id="ptop"><button id="pBack" aria-label="Fermer le lecteur">←</button><div id="pTitle" class="wide"></div><span id="pSub" hidden>Sous-titres forcés</span><button id="pFs" aria-label="Plein écran">⛶</button></div>
   <div id="pMsg"></div>
 </div>
 </div>
@@ -473,6 +474,8 @@ async function detail1(it){
     const a=st.find(s=>s.selected)||st.find(s=>s.default)||st[0];
     it.lang=a?(a.language||a.languageTag||a.displayTitle||'—'):'—';
     if(m.Role)it.cast=m.Role.map(r=>({name:r.tag,img:r.thumb,role:r.role}));
+    const part=m.Media?.[0]?.Part?.[0];it.partId=part?.id;
+    it.subs=(part?.Stream||[]).filter(x=>x.streamType===3).map(x=>({id:x.id,lang:String(x.languageCode||x.languageTag||x.language||'').toLowerCase(),forced:!!x.forced||/forc/i.test(`${x.title||''} ${x.displayTitle||''} ${x.extendedDisplayTitle||''}`),selected:!!x.selected}));
     const lg=(m.Image||[]).find(x=>x.type==='clearLogo');if(lg&&lg.url)it.logo=purl(lg.url);
     if(!it.art2&&m.art)it.art2=img(m.art,640,360);
     if(cur()===it)showInfo();
@@ -701,12 +704,21 @@ function hlsUrl(it,kind){
 }
 async function play(it,fromStart){
   closeAll();exitAmbient(true);P.it=it;P.sess='bs'+Math.random().toString(36).slice(2,10);
-  $('#pTitle').textContent=it.title;$('#player').classList.add('open');pmsg('Chargement…');wake();
+  $('#pTitle').textContent=it.title;$('#pSub').hidden=true;$('#player').classList.add('open');pmsg('Chargement…');wake();
   try{await $('#player').requestFullscreen?.()}catch(e){}
   const start=fromStart?0:(it.offset||0)/1000;
   if(S.src!=='plex'){demoPlay(it);return}
   try{
-    if(canDirect(it.media)){vid.src=purl(it.media.part)}
+    /* Sous-titres forcés : seulement les passages nécessaires (langue étrangère, panneaux), en français, si le fichier en a */
+    await detail(it);
+    const isFr=l=>/^(fr|fre|fra|french|français|francais)/.test(l);
+    const forced=(it.subs||[]).find(x=>x.forced&&isFr(x.lang));
+    $('#pSub').hidden=!forced;
+    if(it.partId){
+      const want=forced?forced.id:0,cur0=(it.subs||[]).find(x=>x.selected);
+      if((cur0?cur0.id:0)!==want){try{await pget(`/library/parts/${it.partId}?subtitleStreamID=${want}&allParts=1`,'PUT');(it.subs||[]).forEach(x=>x.selected=x.id===want)}catch(e){}}
+    }
+    if(canDirect(it.media)&&!forced){vid.src=purl(it.media.part)}
     else{
       const Hls=await needHls();
       fetch(hlsUrl(it,'decision'),{headers:{Accept:'application/json'}}).catch(()=>{});
