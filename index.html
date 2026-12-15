@@ -148,21 +148,17 @@ body.ambient #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 <style>
 #ss{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity 1.8s cubic-bezier(.4,0,.2,1);overflow:hidden}
 #ss img.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
-#ss img.sl.on{opacity:1;animation:ssz 10s linear forwards}
+#ss img.sl.on{opacity:1;animation:ssz 17s linear forwards}
 #ss img.sl.alt.on{animation-name:ssz2}
 @keyframes ssz{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.14) translate(-1.8%,-1.2%)}}
 @keyframes ssz2{from{transform:scale(1.14) translate(1.5%,-1%)}to{transform:scale(1.04) translate(0,0)}}
 #ss::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0,transparent 24%,transparent 44%,rgba(0,0,0,.55) 64%,rgba(0,0,0,.92) 100%)}
-#ssLogo{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:2;width:min(56vw,620px);height:auto;display:none;filter:drop-shadow(0 10px 40px rgba(0,0,0,.55));animation:lgo 7s ease-in-out infinite alternate}
-@keyframes lgo{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.035)}}
-@media (max-width:760px),(orientation:portrait){#ssLogo{top:27%;width:72vw}}
-#ssLogo.has{display:block}
 body.saver #ss{opacity:1}
 body.saver .card,body.saver #wtop,body.saver #wbot,body.saver .arrow,body.saver #nav,body.saver #burger,body.saver #demo,body.saver #fx,body.saver #right{opacity:0!important;pointer-events:none}
 #right{transition:opacity .8s ease}
 body.saver #info{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 </style>
-<div id="ss" aria-hidden="true"><img class="sl" id="ssA" alt=""><img class="sl alt" id="ssB" alt=""><img id="ssLogo" class="has" src="logo.png" alt="DEMAIN" onerror="this.classList.remove('has')"></div>
+<div id="ss" aria-hidden="true"><img class="sl" id="ssA" alt=""><img class="sl alt" id="ssB" alt=""></div>
 <section id="info" aria-live="polite">
   <div>
     <h1 id="title" class="wide"></h1>
@@ -729,7 +725,7 @@ function slide(first){
     if(first)document.body.classList.add('saver');
     saverInfo(it);
     if(it.cols||it.thumb)tone(it).then(t=>{if(SS.on){const st=document.documentElement.style;st.setProperty('--c',t[0]);st.setProperty('--c2',t[1])}});
-    clearTimeout(SS.t);SS.t=setTimeout(()=>slide(false),8000);
+    clearTimeout(SS.t);SS.t=setTimeout(()=>slide(false),15000);
   };
   el.onerror=()=>{clearTimeout(SS.t);SS.t=setTimeout(()=>slide(first),300)};
   el.src=ssArt(it);
