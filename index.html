@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06181a" id="themeC">
 <title>Backstage — interface streaming</title>
 <meta name="claude:search" content="Interface de streaming de films façon Plex, avec un carrousel d'affiches où l'affiche sélectionnée est agrandie et les bords floutés. On filtre, trie et recherche les films, puis on voit le titre, la durée, le classement d'âge, le résumé, la qualité, la langue et le casting. Fond bleu-vert avec vagues sombres. Fonctionne en mode démo ou connecté à un serveur Plex via son API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -421,6 +422,27 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 .ripple{position:absolute;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-family:Archivo;font-weight:900;pointer-events:none;animation:rip .6s ease-out forwards}
 @keyframes rip{from{opacity:1;scale:.6}to{opacity:0;scale:1.2}}
 </style>
+<style>
+#pBlack{position:fixed;inset:-60px;background:#000;z-index:79;display:none}
+body.pl-open #pBlack{display:block}
+html:has(body.pl-open),body.pl-open{background:#000!important;overflow:hidden}
+body.pl-open #player{background:#000}
+/* 2) fondus noirs permanents en haut et en bas de l'écran sur téléphone */
+.edge{position:fixed;left:0;right:0;z-index:28;pointer-events:none;display:none}
+#edgeT{top:0;height:calc(84px + env(safe-area-inset-top));background:linear-gradient(180deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.55) 45%,transparent)}
+#edgeB{bottom:0;height:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.45) 50%,transparent)}
+@media (max-width:760px),(orientation:portrait){.edge{display:block}}
+body.pl-open .edge,body.ambient .edge,body.saver .edge{display:none}
+.fin::before,.fin::after{content:none}
+@media (max-width:760px),(orientation:portrait){
+ #fiche::before,#fiche::after{content:"";position:fixed;left:0;right:0;z-index:5;pointer-events:none}
+ #fiche::before{top:0;height:calc(84px + env(safe-area-inset-top));background:linear-gradient(180deg,rgba(0,0,0,.9),transparent)}
+ #fiche::after{bottom:0;height:calc(78px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.9),transparent)}
+ #fX{z-index:6}
+}
+</style>
+<div class="edge" id="edgeT" aria-hidden="true"></div><div class="edge" id="edgeB" aria-hidden="true"></div>
+<div id="pBlack" aria-hidden="true"></div>
 <div id="player" role="dialog" aria-label="Lecteur vidéo">
   <video id="vid" playsinline></video>
   <div id="pShade"></div>
@@ -822,6 +844,7 @@ function hlsUrl(it,kind){
 }
 async function play(it,fromStart){
   closeAll();exitAmbient(true);if(P.it!==it){P.retry=false;P.qi=null;P.stalls=[]}P.it=it;$('#pQ').value=store.get('qual','auto');if(P.hls){P.hls.destroy();P.hls=null}if(P.sess&&S.src==='plex')fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});P.sess='bs'+Math.random().toString(36).slice(2,10);
+  document.body.classList.add('pl-open');$('#themeC').content='#000000';
   $('#pTitle').textContent=it.title;$('#pSub').hidden=true;P.openedAt=performance.now();tone(it).then(t=>{PL.style.setProperty('--c',t[0]);PL.style.setProperty('--c2',t[1])});$('#player').classList.add('open');pmsg('Chargement…');wake();
   if(!matchMedia('(pointer:coarse)').matches)$('#player').requestFullscreen?.().catch(()=>{});
   vid.poster=it.art||'';
@@ -862,6 +885,7 @@ function report(state){
   fetch(purl(`/:/timeline?ratingKey=${it.key}&key=${encodeURIComponent('/library/metadata/'+it.key)}&state=${state}&time=${t}&duration=${it.dms}`),{headers:{Accept:'application/json'}}).catch(()=>{});
 }
 function closePlayer(){
+  document.body.classList.remove('pl-open');$('#themeC').content='#06181a';
   if($('#player').classList.contains('land')||$('#pLand').getAttribute('aria-pressed')==='true')setLand(false);
   if(!$('#player').classList.contains('open'))return;
   report('stopped');clearInterval(P.timer);
