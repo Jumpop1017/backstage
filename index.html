@@ -466,6 +466,37 @@ body.pl-open .edge,body.ambient .edge,body.saver .edge{display:none}
 #gEmpty{color:var(--soft);font-weight:700;display:none;padding:30px 0}
 @media (max-width:760px){#grid{padding:92px 14px 60px 70px;border-radius:26px 26px 0 0}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}.tile b{font-size:13px}}
 body.saver #grid,body.ambient #grid{visibility:hidden}
+/* Tablette en portrait (iPad) : même mise en page empilée que le téléphone, mais à l'échelle d'une tablette */
+@media (orientation:portrait) and (min-width:700px){
+ #burger{top:24px;left:28px}
+ #nav{top:24px;right:28px;padding:4px 6px}
+ #nav>button{padding:10px 14px;font-size:14px}
+ body.scrolled #nav{top:120px;left:20px}
+ body.scrolled #nav>button{width:52px;min-height:52px}
+ body.scrolled .menu{top:120px;left:88px}
+ #rowT{left:32px;top:96px;font-size:18px}
+ #demo{top:90px;right:28px;font-size:13px}
+ #info{padding:0 36px calc(28px + env(safe-area-inset-bottom));gap:16px}
+ #title{font-size:clamp(40px,6.4vw,64px)}
+ #dur{font-size:26px}.meta{font-size:17px;margin-bottom:8px}
+ #syn{font-size:18px;line-height:1.38;min-height:4.14em;max-width:44em}
+ #right{gap:14px}
+ #right .row:first-child{gap:14px}
+ .rb{width:52px;height:52px}
+ #tech{height:44px;padding:0 20px}
+ #res{font-size:20px}#lang{font-size:13px}
+ #cast{gap:14px}.av{width:62px;font-size:19px}
+ #grid{padding:110px 32px 80px 100px}
+ #tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px}
+ .tile b{font-size:16px}.tile small{font-size:14px}
+ .fin{padding:104px 44px 64px;gap:34px}
+ .fpw{width:min(46vw,400px)}
+ #fT{font-size:clamp(46px,7vw,72px)}
+ .fsyn{font-size:20px}
+ .frow{margin:26px 0 36px}
+ .ftech{flex:0 1 auto;min-width:300px}
+}
+@media (orientation:portrait) and (min-width:960px){#tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <section id="grid" aria-label="Tous les films"><div id="gridHead"><h2 class="wide" style="font-size:clamp(22px,2.4vw,32px)">Tous les films</h2><span id="gCount"></span></div><div id="tiles"></div><p id="gEmpty">Aucun film ne correspond à ta recherche.</p></section>
 
@@ -670,7 +701,8 @@ function layout(dx=0){
   if(mob){
     // place libre ; l'affiche sélectionnée grossit de 10 % et descend de 14 px, on le compte
     const avail=innerHeight-T-(S.infoH||330)-18;
-    H=Math.round(Math.max(160,Math.min(innerWidth*.62*1.5,(avail-14)/1.1)));
+    const tab=innerHeight>innerWidth&&innerWidth>=700;   // iPad en portrait : affiche plus étroite pour voir les voisines
+    H=Math.round(Math.max(160,Math.min(innerWidth*(tab?.44:.62)*1.5,(avail-14)/1.1)));
     T+=Math.max(0,Math.round((avail-(H*1.1+14))/2));   // centrée dans l'espace restant
   }else H=Math.round(Math.max(180,Math.min(450,innerHeight-T-340)));
   const W=Math.round(H/1.5);
