@@ -1313,7 +1313,7 @@ function flyRect(html,r0,r1,rad0,rad1,ms,done){
 }
 const visible=el=>{if(!el||!el.isConnected)return null;const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight?r:null};
 function openFiche(it,from){
-  if(F.busy)return;if(S.src==='plex'){detail(it);needHls().catch(()=>{})}   // on prépare la lecture dès l'ouverture de la ficheF.it=it;F.from=from||null;F.open=true;F.busy=true;
+  if(F.busy)return;if(S.src==='plex'){detail(it);needHls().catch(()=>{})}/* on prépare la lecture dès l'ouverture de la fiche */F.it=it;F.from=from||null;F.open=true;F.busy=true;
   exitAmbient&&AMB.key&&exitAmbient(true);
   fillFiche(it);
   const setBg=t=>{if(F.it!==it)return;fiche.style.setProperty('--c',t[0]);fiche.style.setProperty('--c2',t[2]||t[1]);
