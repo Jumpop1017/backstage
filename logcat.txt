@@ -1,0 +1,150 @@
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 W chromium: [2397:2454:WARNING:directory_service_with_grpc_ipc.cc(121)] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:directory_service_with_grpc_ipc.cc(262)] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:directory_service_with_grpc_ipc.cc(364)] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:12.362  2397  2454 W chromium: [2397:2454:WARNING:state_manager_with_grpc_ipc.cc(75)] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:15:13.383  2397  2465 I chromium: [2397:2465:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local
+12-29 15:15:13.384  2397  2465 I chromium: [2397:2465:INFO:metrics_recorder.cc(188)] Record action: Setup.eureka_info.Local.200
+12-29 15:15:15.993  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:15.993  1173  4381 W chromium: "assistant.api.events.RecognitionEvent" from publisher "InitializeInternal"
+12-29 15:15:16.047  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.047  1173  4381 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-29 15:15:16.048  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.048  1173  4386 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-29 15:15:16.048  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.048  1173  4386 W chromium: "assistant.api.events.ConversationEvent" from publisher "ActivityManagerImpl"
+12-29 15:15:16.179  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.179  1173  4386 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-29 15:15:16.448  1173  4386 E chromium: [FTL:1173:4386:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-29 15:15:16.448  1173  4386 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-29 15:15:16.448  1173  4386 E chromium: by "android_feedback"
+12-29 15:15:16.448  1173  4386 W chromium: [FTL:1173:4386:WARNING:action_processor.cc(197)] Failed to find
+12-29 15:15:16.448  1173  4386 W chromium: |conversation_id| for |interaction_id|: 0
+12-29 15:15:16.449  1173  4386 W chromium: [FTL:1173:4386:WARNING:action_processor.cc(197)] Failed to find
+12-29 15:15:16.449  1173  4386 W chromium: |conversation_id| for |interaction_id|: 66
+12-29 15:15:16.449  1173  4392 W chromium: [FTL:1173:4392:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.449  1173  4392 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-29 15:15:16.449  1173  4392 W chromium: [FTL:1173:4392:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.449  1173  4392 W chromium: "assistant.api.events.MetricEvent" from publisher "RecordCastEventImpl"
+12-29 15:15:16.449  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.450  1173  4386 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+12-29 15:15:16.450  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.450  1173  4386 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "ProcessSettingsAction"
+12-29 15:15:16.450  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.450  1173  4386 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-29 15:15:16.465  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.466  1173  4381 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-29 15:15:16.467  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.467  1173  4381 W chromium: "assistant.api.events.MetricEvent" from publisher "UmaMetricsForwarder"
+12-29 15:15:16.534  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.534  1173  4386 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-29 15:15:16.539  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.539  1173  4381 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-29 15:15:16.575  1173  4381 W chromium: [FTL:1173:4381:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.575  1173  4381 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-29 15:15:16.990  1173  4386 E chromium: [FTL:1173:4386:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-29 15:15:16.990  1173  4386 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-29 15:15:16.990  1173  4386 E chromium: by "android_feedback"
+12-29 15:15:16.990  1173  4386 W chromium: [FTL:1173:4386:WARNING:publisher.cc(34)] No subscribers for event
+12-29 15:15:16.990  1173  4386 W chromium: "assistant.api.events.ConversationEvent" from publisher "S3Session"
+12-29 15:15:47.267  2681  3902 D MediaCodec: keep callback message for reclaim
+12-29 15:15:47.334  2681  3902 D MediaCodec: keep callback message for reclaim
+12-29 15:15:47.857  2681  3902 D MediaCodec: keep callback message for reclaim
+12-29 15:15:47.861  2681  3902 D MediaCodec: keep callback message for reclaim
+12-29 15:15:55.988  2681  3907 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 2745346
+12-29 15:15:59.877   525  1475 I ActivityManager: Killing 2788:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a93i0 (adj 0): isolated not needed
+12-29 15:16:02.247   525   553 I ActivityManager: Start proc 4614:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {fr.demain.backstage.tv/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 15:16:02.272  4614  4614 I cr_WebViewApkApp: Launched version=101.0.4951.74 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 15:16:07.050  2397  2397 I chromium: [2397:2397:INFO:service_base.h(78)] Size of the map for type AuthTokenResponse is 0
+12-29 15:16:07.069  2397  2397 I chromium: [2397:2397:INFO:service_base.h(246)] Container sizes for type CloudSetting are (session_info_map: 0), (topic_info_map: 21), (pending_events: 0).
+12-29 15:16:07.107  2397  2397 I chromium: [2397:2397:INFO:service_base.h(78)] Size of the map for type LocalDeviceInfo is 0
+12-29 15:16:07.107  2397  2397 I chromium: [2397:2397:INFO:service_base.h(78)] Size of the map for type NetworkInfo is 0
+12-29 15:16:07.143  2397  2397 I chromium: [2397:2397:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=5
+12-29 15:16:07.143  2397  2397 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+12-29 15:16:07.143  2397  2397 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+12-29 15:16:07.143  2397  2397 I chromium: [metrics_stat_logger] Setup.eureka_info.Local=3
+12-29 15:16:07.143  2397  2397 I chromium: [metrics_stat_logger] Setup.eureka_info.Local.200=3
+12-29 15:16:07.143  2397  2397 I chromium: [metrics_stat_logger] Usonia.DirectoryService.SendHeartbeat=2
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:grpc_auth_manager_with_grpc_ipc.cc(64)] Connecting IPC for Auth.AuthReadyStreaming.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:distributed_service_discovery_with_grpc_ipc.cc(153)] Connecting IPC for DistributedServiceDiscovery.AddService.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:distributed_service_discovery_with_grpc_ipc.cc(67)] Connecting IPC for DistributedServiceDiscovery.UpdateObservers.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:metrics_recorder_with_grpc_ipc.cc(157)] Connecting IPC for MetricsRecorder.RecordMetrics: num_attempts=10
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:synchronous_sound_player_with_grpc_ipc.cc(178)] Connecting IPC for SynchronousSoundPlayer.UpdateSound.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:directory_service_with_grpc_ipc.cc(67)] Connecting IPC for DirectoryService.LocalDeviceInfo.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:directory_service_with_grpc_ipc.cc(126)] Connecting IPC for DirectoryService.ObserveCommonTime.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:directory_service_with_grpc_ipc.cc(267)] Connecting IPC for DirectoryService.UpdateStateObservers.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:directory_service_with_grpc_ipc.cc(369)] Connecting IPC for DirectoryService.UpdateMessageObservers.
+12-29 15:16:16.363  2397  2454 I chromium: [2397:2454:INFO:state_manager_with_grpc_ipc.cc(80)] Connecting IPC for StateManager.ReceiveStateUpdates.
+12-29 15:16:16.364  2397  2454 E chromium: [2397:2454:ERROR:grpc_ipc_socket_client.cc(76)] Error for usonia-ipc-socket
+12-29 15:16:16.364  2397  2454 E chromium: [2397:2454:ERROR:android_grpc_builder.cc(150)] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+12-29 15:16:16.364  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(624)] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+12-29 15:16:16.364  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:grpc_auth_manager_with_grpc_ipc.cc(60)] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:distributed_service_discovery_with_grpc_ipc.cc(148)] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:distributed_service_discovery_with_grpc_ipc.cc(61)] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:metrics_recorder_with_grpc_ipc.cc(143)] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:synchronous_sound_player_with_grpc_ipc.cc(173)] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:ipc_common.h(494)] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:directory_service_with_grpc_ipc.cc(121)] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:directory_service_with_grpc_ipc.cc(262)] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:directory_service_with_grpc_ipc.cc(364)] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 E chromium: [2397:2454:ERROR:grpc_manager_impl.cc(773)] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:16.365  2397  2454 W chromium: [2397:2454:WARNING:state_manager_with_grpc_ipc.cc(75)] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+12-29 15:16:18.268  4587  4587 I ExoPlayerImpl: Init b0101be [AndroidXMedia3/1.4.1] [generic_x86_arm, AOSP TV on x86, Google, 33]
+12-29 15:16:18.325   525  3391 I MediaFocusControl: requestAudioFocus() from uid/pid 10093/4587 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@fc77bcaandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@7e3713b callingPack=fr.demain.backstage.tv req=1 flags=0x0 sdk=34
+12-29 15:16:18.617  4587  4688 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type video
+12-29 15:16:18.635  4587  4693 I MediaCodec: MediaCodec will operate in async mode
+12-29 15:16:18.636  4587  4693 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 4697089
+12-29 15:16:18.638  4587  4688 D MediaCodec: keep callback message for reclaim
+12-29 15:16:18.721  4587  4688 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+12-29 15:16:18.745  4587  4702 I MediaCodec: MediaCodec will operate in async mode
+12-29 15:16:18.749  4587  4688 D MediaCodec: keep callback message for reclaim
+12-29 15:16:25.803  4587  4693 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 4697090
+12-29 15:16:25.871  4587  4587 I ExoPlayerImpl: Release b0101be [AndroidXMedia3/1.4.1] [generic_x86_arm, AOSP TV on x86, Google, 33] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-29 15:16:25.872   525   879 I MediaFocusControl: abandonAudioFocus() from uid/pid 10093/4587 clientId=android.media.AudioManager@fc77bcaandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@7e3713b
+12-29 15:16:25.950  4587  4688 D MediaCodec: keep callback message for reclaim
+12-29 15:16:25.953  4587  4688 D MediaCodec: keep callback message for reclaim
+12-29 15:16:25.955  4587  4693 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 4697091
+12-29 15:16:25.960  4587  4693 D CCodecBufferChannel: [c2.goldfish.h264.decoder#695] MediaCodec discarded an unknown buffer
+12-29 15:16:25.960  4587  4693 D CCodecBufferChannel: [c2.goldfish.h264.decoder#695] MediaCodec discarded an unknown buffer
+12-29 15:16:25.960  4587  4693 D CCodecBufferChannel: [c2.goldfish.h264.decoder#695] MediaCodec discarded an unknown buffer
+12-29 15:16:25.960  4587  4693 D CCodecBufferChannel: [c2.goldfish.h264.decoder#695] MediaCodec discarded an unknown buffer
+12-29 15:16:25.967  4587  4702 D CCodecBufferChannel: [c2.android.aac.decoder#215] MediaCodec discarded an unknown buffer
+12-29 15:16:25.967  4587  4702 D CCodecBufferChannel: [c2.android.aac.decoder#215] MediaCodec discarded an unknown buffer
+12-29 15:16:25.967  4587  4702 D CCodecBufferChannel: [c2.android.aac.decoder#215] MediaCodec discarded an unknown buffer
+12-29 15:16:25.967  4587  4702 D CCodecBufferChannel: [c2.android.aac.decoder#215] MediaCodec discarded an unknown buffer
+12-29 15:16:36.643  4587  4587 I ExoPlayerImpl: Init bcb71e8 [AndroidXMedia3/1.4.1] [generic_x86_arm, AOSP TV on x86, Google, 33]
+12-29 15:16:36.650   525   879 I MediaFocusControl: requestAudioFocus() from uid/pid 10093/4587 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@fc77bcaandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@7d9c494 callingPack=fr.demain.backstage.tv req=1 flags=0x0 sdk=34
+12-29 15:16:36.777  4587  4872 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type video
+12-29 15:16:36.802  4587  4874 I MediaCodec: MediaCodec will operate in async mode
+12-29 15:16:36.810  4587  4874 I MediaCodec: [c2.goldfish.hevc.decoder] setting surface generation to 4697092
+12-29 15:16:36.819  4587  4872 D MediaCodec: keep callback message for reclaim
+12-29 15:16:36.845  4587  4872 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+12-29 15:16:36.917  4587  4879 I MediaCodec: MediaCodec will operate in async mode
+12-29 15:16:36.919  4587  4872 D MediaCodec: keep callback message for reclaim
+12-29 15:16:45.932  4587  4874 I MediaCodec: [c2.goldfish.hevc.decoder] setting surface generation to 4697093
+12-29 15:16:45.960  4587  4587 I ExoPlayerImpl: Release bcb71e8 [AndroidXMedia3/1.4.1] [generic_x86_arm, AOSP TV on x86, Google, 33] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-29 15:16:45.961   525  4579 I MediaFocusControl: abandonAudioFocus() from uid/pid 10093/4587 clientId=android.media.AudioManager@fc77bcaandroidx.media3.exoplayer.AudioFocusManager$AudioFocusListener@7d9c494
+12-29 15:16:45.973  4587  4874 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#226] MediaCodec discarded an unknown buffer
+12-29 15:16:45.973  4587  4872 D MediaCodec: keep callback message for reclaim
+12-29 15:16:45.977  4587  4872 D MediaCodec: keep callback message for reclaim
+12-29 15:16:45.979  4587  4874 I MediaCodec: [c2.goldfish.hevc.decoder] setting surface generation to 4697094
+12-29 15:16:46.009  4587  4874 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#226] MediaCodec discarded an unknown buffer
+12-29 15:16:46.009  4587  4874 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#226] MediaCodec discarded an unknown buffer
+12-29 15:16:46.009  4587  4874 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#226] MediaCodec discarded an unknown buffer
+12-29 15:16:46.009  4587  4874 D CCodecBufferChannel: [c2.goldfish.hevc.decoder#226] MediaCodec discarded an unknown buffer
+12-29 15:16:46.010  4587  4879 D CCodecBufferChannel: [c2.android.aac.decoder#780] MediaCodec discarded an unknown buffer
+12-29 15:16:46.010  4587  4879 D CCodecBufferChannel: [c2.android.aac.decoder#780] MediaCodec discarded an unknown buffer
+12-29 15:16:46.010  4587  4879 D CCodecBufferChannel: [c2.android.aac.decoder#780] MediaCodec discarded an unknown buffer
+12-29 15:16:46.010  4587  4879 D CCodecBufferChannel: [c2.android.aac.decoder#780] MediaCodec discarded an unknown buffer
