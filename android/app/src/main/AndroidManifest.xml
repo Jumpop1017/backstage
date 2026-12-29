@@ -8,11 +8,15 @@
         android:label="NEGFLIX"
         android:icon="@mipmap/ic_launcher"
         android:banner="@mipmap/banner"
+        android:logo="@mipmap/banner"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
         <activity
             android:name=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:logo="@mipmap/banner"
+            android:banner="@mipmap/banner"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
