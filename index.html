@@ -3581,7 +3581,7 @@ body.tv-grid #demo {
   visibility: hidden;
 }
 body.tv.pl-open :is(#tvbg, #app, #tvg, #fiche, #nav, #burger, #demo, #zz) {
-  visibility: hidden;
+  visibility: hidden !important;
 }
 #tvg {
   position: fixed;
@@ -7154,6 +7154,16 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     const bar = $("#tvpBar"), pan = $("#tvpPan"), row = $("#tvpRow");
     let SC = null, scT = 0, scN = 0, opener = null, lastBtn = null;
     tvHold = () => SC != null || pan.classList.contains("open");
+    if (NAT && NAT.controls) {
+      let on = null;
+      new MutationObserver(() => {
+        const v = PL.classList.contains("open") && !PL.classList.contains("idle");
+        if (v !== on) {
+          on = v;
+          NAT.controls(v);
+        }
+      }).observe(PL, { attributes: true, attributeFilter: ["class"] });
+    }
     const panOpen = () => pan.classList.contains("open");
     const pf = (e) => {
       e.focus({ preventScroll: true });

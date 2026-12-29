@@ -691,7 +691,7 @@ body.tv .card{border:0;border-radius:14px;overflow:hidden;will-change:transform;
 body.tv .card .dim{transition:none}
 body.tv.tv-car .card.sel{box-shadow:none;outline:5px solid var(--gold);outline-offset:0}
 body.tv-grid #app,body.tv-f #app,body.tv-f #tvg,body.tv-f #nav,body.tv-f #burger,body.tv-f #demo,body.tv-grid #demo{visibility:hidden}
-body.tv.pl-open :is(#tvbg,#app,#tvg,#fiche,#nav,#burger,#demo,#zz){visibility:hidden}
+body.tv.pl-open :is(#tvbg,#app,#tvg,#fiche,#nav,#burger,#demo,#zz){visibility:hidden!important}
 #tvg{position:fixed;inset:0;z-index:3;overflow:hidden;visibility:hidden}
 body.tv-grid:not(.tv-f) #tvg{visibility:visible}
 #tvg .strip{position:absolute;left:0;top:0;width:100%;height:0;will-change:transform;transition:transform .22s cubic-bezier(.22,.8,.3,1)}
@@ -2032,6 +2032,8 @@ if(TVM){
   const bar=$('#tvpBar'),pan=$('#tvpPan'),row=$('#tvpRow');
   let SC=null,scT=0,scN=0,opener=null,lastBtn=null;
   tvHold=()=>SC!=null||pan.classList.contains('open');
+  /* sous-titres remontés au-dessus des commandes quand elles sont affichées */
+  if(NAT&&NAT.controls){let on=null;new MutationObserver(()=>{const v=PL.classList.contains('open')&&!PL.classList.contains('idle');if(v!==on){on=v;NAT.controls(v)}}).observe(PL,{attributes:true,attributeFilter:['class']})}
   const panOpen=()=>pan.classList.contains('open');
   const pf=e=>{e.focus({preventScroll:true});if(row.contains(e))lastBtn=e};
   const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');

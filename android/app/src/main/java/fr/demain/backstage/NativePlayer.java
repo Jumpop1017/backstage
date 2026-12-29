@@ -254,6 +254,9 @@ public class NativePlayer {
             } catch (Exception ignored) { }
         });
     }
+    @JavascriptInterface public void controls(final boolean shown) {
+        ui.post(() -> { if (view.getSubtitleView() != null) view.getSubtitleView().setBottomPaddingFraction(shown ? 0.33f : 0.07f); });
+    }
     @JavascriptInterface public void stop() { ui.post(this::release); }
 
     boolean active() { return ex != null; }
