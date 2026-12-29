@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06181a" id="themeC">
-<title>Backstage — interface streaming</title>
+<title>NEGFLIX</title>
 <meta name="claude:search" content="Interface de streaming de films façon Plex, avec un carrousel d'affiches où l'affiche sélectionnée est agrandie et les bords floutés. On filtre, trie et recherche les films, puis on voit le titre, la durée, le classement d'âge, le résumé, la qualité, la langue et le casting. Fond bleu-vert avec vagues sombres. Fonctionne en mode démo ou connecté à un serveur Plex via son API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap">
@@ -39,9 +39,68 @@ body.tv #pLand,body.tv .pvol,body.tv #prev,body.tv #next{display:none}
 .tvl-url{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--acc,#7ff0e4);margin:6px 0 14px}
 .tvl-code{font-family:Archivo,sans-serif;font-weight:800;font-size:96px;letter-spacing:.18em;margin:10px 0 6px}
 .tvl-st{font-size:18px!important;opacity:.7!important;margin-bottom:22px!important}
+
+/* ---------- Écran de démarrage NEGFLIX ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(180deg,#2e8682,#0b3337 55%,#01080c);pointer-events:none;opacity:1;transition:opacity .6s ease}
+#splash img{width:min(62vw,720px);height:auto;opacity:0;transform:scale(.92);transition:opacity .7s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+#splash.on img{opacity:1;transform:none}
+#splash.out{opacity:0}
+.dlogo{margin:0 0 6px}.dlogo img{display:block;width:180px;height:auto}
+.fdir{margin:0 0 10px;font-size:15px;font-weight:700;display:none}
+.tvp,#audPop{display:none}
+#audPop{position:fixed;z-index:12;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:#0e3539;box-shadow:0 18px 40px rgba(0,0,0,.5);min-width:220px}
+#audPop.open{display:flex}
+#audPop button{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:12px;font-size:18px;text-align:left}
+#audPop button b{font-family:Archivo;min-width:34px}
+#audPop button[aria-selected=true]{background:rgba(255,255,255,.12)}
+
+/* ---------- Interface TV (maquettes STREAMING_WEB_TV) : page dessinée en 1920×1080 ---------- */
+body.tv .fdir{display:block;font-size:20px;margin:6px 0 4px}
+body.tv #fiche .fbg{background:linear-gradient(180deg,color-mix(in oklab,var(--fc,#2e8682) 70%,#2e8682) 0%,color-mix(in oklab,var(--fc,#2e8682) 35%,#06161a) 52%,#01080c 100%)}
+body.tv .fin{grid-template-columns:minmax(0,1fr) 470px;gap:120px;padding:150px 180px 90px 148px;max-width:none;align-items:center}
+body.tv #fT{font-size:86px;line-height:.92;margin:0 0 74px;text-transform:uppercase}
+body.tv #fT img{max-height:220px}
+body.tv .fmeta{gap:14px;margin:0 0 4px}
+body.tv .fdur{font-family:Archivo;font-weight:800;font-size:30px;color:#a6efe6}
+body.tv .fage{font-size:18px;padding:4px 9px;border-radius:10px;background:rgba(31,96,98,.85)}
+body.tv .fyr{display:none}
+body.tv .fsyn{font-size:29px;line-height:1.24;font-weight:300;max-width:850px;color:#eef7f6}
+body.tv .fsyn .pill,body.tv .fcast .pill{font-size:12px!important;padding:6px 11px!important;background:rgba(14,58,62,.9);vertical-align:middle}
+body.tv .frow{margin:40px 0 112px;gap:18px;align-items:center;flex-wrap:nowrap}
+body.tv .fbtn,body.tv .tvp{min-height:56px;padding:0 24px;border-radius:999px;background:rgba(18,72,75,.92);box-shadow:none;font-family:Archivo;text-transform:none;font-weight:600;font-size:21px;letter-spacing:.01em;display:inline-flex;align-items:center;white-space:nowrap}
+body.tv .fbtn.sec{font-size:16px;font-weight:500;background:rgba(18,72,75,.72)}
+body.tv .tvres{font-weight:800;font-size:22px;margin-left:30px;padding:0 22px}
+body.tv .tvaud{gap:8px;font-weight:800;font-size:17px;padding:0 20px}
+body.tv .tvaud svg{width:12px;height:8px}
+body.tv .tvaud:disabled{opacity:1}
+body.tv .frow .rb{width:48px;height:48px;flex:none;background:rgba(18,72,75,.92);box-shadow:none}
+body.tv #fList{margin-left:6px}
+body.tv .ftech{display:none}
+body.tv .fcast{gap:16px;align-items:center}
+body.tv .fcast figure{width:100px}
+body.tv .fcast figure span{display:none}
+body.tv .fcast .av{width:100px;background:linear-gradient(180deg,#2e8682,#02151a);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+body.tv .fpw{width:470px;perspective:none}
+body.tv .dvd{aspect-ratio:2/3;border-radius:27px;overflow:hidden;background:#2c3a40;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+body.tv .dvd .art{inset:0;top:0;left:0;right:0;height:100%}
+body.tv .dvd .pack,body.tv .dvd .sleeve,body.tv .fsh{display:none}
+body.tv #fX{top:40px;left:40px}
+
+/* grille TV : 6 colonnes, affiches arrondies sans titre, menu en pilule verticale à gauche */
+body.tv #grid{padding:210px 117px 120px 196px;border-radius:0;margin-top:0;background:linear-gradient(180deg,#2e8682 0,#1a5156 38%,#06161b 75%,#01080c 100%)}
+body.tv #tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:83px 22px}
+body.tv .tile .ph{border-radius:19px;background:#2c3a40}
+body.tv .tile b,body.tv .tile small{display:none}
+body.tv #burger{top:90px;left:58px;width:59px;height:59px;background:rgba(18,72,75,.95)}
+body.tv.scrolled #nav{top:320px;left:50px;width:74px;padding:22px 0;gap:22px;border-radius:999px;align-items:center;background:linear-gradient(180deg,#3a9590,#2b5c66 45%,#14484b);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+body.tv.scrolled #nav>button{width:54px;min-height:54px;padding:0;justify-content:center;border-radius:50%}
+body.tv.scrolled #nav .nl,body.tv.scrolled #nav .chev{display:none}
+body.tv.scrolled #nav .ic{display:block;width:24px;height:24px}
+body.tv.scrolled .menu{left:150px;top:320px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="logo.webp" alt="" width="1400" height="326"></div>
 
 <style>
 #app{position:relative;height:100dvh;min-height:560px;overflow:hidden}
@@ -277,7 +336,7 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 </style>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menu">
-  <h2 class="wide" style="font-size:20px">Backstage</h2>
+  <h2 class="dlogo"><img src="logo.webp" alt="NEGFLIX" width="1400" height="326"></h2>
   <h3>Bibliothèques</h3>
   <div id="libs"></div>
   <h3>Connexion Plex</h3>
@@ -358,12 +417,14 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 <div id="fiche" role="dialog" aria-modal="true" aria-labelledby="fT">
   <div class="fbg"></div>
   <button id="fX" aria-label="Fermer la fiche">✕</button>
+  <div id="audPop" role="listbox" aria-label="Langue audio"></div>
   <div class="fin">
     <div class="ftx">
       <h1 id="fT" class="wide"></h1>
       <div class="fmeta"><span class="fdur"></span><span class="fage"></span><span class="fyr"></span></div>
+      <p class="fdir" id="fDir"></p>
       <p class="fsyn"></p>
-      <div class="frow"><button class="fbtn" id="fPlay">Regarder</button><button class="fbtn sec" id="fRe">Recommencer</button><button class="rb" id="fList" aria-label="Ma liste"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button class="rb" id="fStar" aria-label="Favori"><svg viewBox="0 0 20 20"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/></svg></button><button class="rb" id="fTrail" aria-label="Bande-annonce"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><div class="ftech"><span id="fRes"></span><span id="fLang"></span></div></div>
+      <div class="frow"><button class="fbtn" id="fPlay">Regarder</button><button class="fbtn sec" id="fRe">Recommencer</button><span class="tvp tvres" id="fRes2"></span><button class="tvp tvaud" id="fAud" aria-haspopup="listbox" aria-label="Langue audio"></button><button class="rb" id="fList" aria-label="Ma liste"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button class="rb" id="fStar" aria-label="Favori"><svg viewBox="0 0 20 20"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/></svg></button><button class="rb" id="fTrail" aria-label="Bande-annonce"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><div class="ftech"><span id="fRes"></span><span id="fLang"></span></div></div>
       <div class="fcast" id="fCast"></div>
     </div>
     <div class="fpw"><div class="wrapc"><div class="dvd" id="fCase"><div class="art" id="fPo"></div><div class="sleeve"></div><img class="pack" src="pochette.webp" alt="" draggable="false"></div><div class="fsh"></div></div></div>
@@ -549,7 +610,7 @@ const S={src:'demo',all:[],list:[],sel:0,sort:'added',genre:'',res:'',mine:false
 const cid=store.get('cid',null)||(()=>{const c='bs-'+Math.random().toString(36).slice(2);store.set('cid',c);return c})();
 
 /* ---------- Plex API ---------- */
-function purl(path,extra=''){const u=S.cfg.url.replace(/\/+$/,'');return `${u}${path}${path.includes('?')?'&':'?'}X-Plex-Token=${encodeURIComponent(S.cfg.token)}&X-Plex-Client-Identifier=${cid}&X-Plex-Product=Backstage${extra}`}
+function purl(path,extra=''){const u=S.cfg.url.replace(/\/+$/,'');return `${u}${path}${path.includes('?')?'&':'?'}X-Plex-Token=${encodeURIComponent(S.cfg.token)}&X-Plex-Client-Identifier=${cid}&X-Plex-Product=NEGFLIX${extra}`}
 async function pget(path,method){let r;try{r=await fetch(purl(path),{method:method||'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout?.(8000)})}catch(e){if(typeof reroute==='function')reroute();throw e}if(!r.ok)throw new Error('HTTP '+r.status);return method?null:(await r.json()).MediaContainer}
 const img=(p,w,h)=>p?(p.startsWith('http')?p:purl('/photo/:/transcode',`&width=${w}&height=${h}&minSize=1&upscale=1&url=${encodeURIComponent(p)}`)):'';
 const ageOf=cr=>{if(!cr)return 'TP';const m=String(cr).match(/(\d{1,2})/);return m?'-'+m[1]:'TP'};
@@ -582,12 +643,17 @@ function detail(it){
   if(S.src!=='plex')return Promise.resolve();
   return S.detail[it.key]||(S.detail[it.key]=detail1(it));
 }
+/* code de langue sur 2 lettres pour la pilule (fre → FR, eng → EN…) */
+const LC={fre:'FR',fra:'FR',fr:'FR',eng:'EN',en:'EN',spa:'ES',es:'ES',ger:'DE',deu:'DE',de:'DE',ita:'IT',it:'IT',jpn:'JA',ja:'JA',por:'PT',pt:'PT',kor:'KO',ko:'KO',chi:'ZH',zho:'ZH',zh:'ZH',rus:'RU',ru:'RU',ara:'AR',ar:'AR',dut:'NL',nld:'NL',nl:'NL',hin:'HI'};
+const lc2=v=>{v=String(v||'').toLowerCase().split(/[-_]/)[0];return LC[v]||(v?v.slice(0,2).toUpperCase():'—')};
 async function detail1(it){
   try{
     const m=(await pget('/library/metadata/'+it.key)).Metadata[0];
     const st=(m.Media?.[0]?.Part?.[0]?.Stream||[]).filter(s=>s.streamType===2);
     const a=st.find(s=>s.selected)||st.find(s=>s.default)||st[0];
     it.lang=a?(a.language||a.languageTag||a.displayTitle||'—'):'—';
+    it.audios=st.map(x=>({id:x.id,code:lc2(x.languageCode||x.languageTag||x.language),label:x.displayTitle||x.language||'Piste',selected:x===a}));
+    it.director=(m.Director||[]).map(d=>d.tag).slice(0,2).join(', ');
     if(m.Role)it.cast=m.Role.map(r=>({name:r.tag,img:r.thumb,role:r.role}));
     const part=m.Media?.[0]?.Part?.[0];it.partId=part?.id;
     it.subs=(part?.Stream||[]).filter(x=>x.streamType===3).map(x=>({id:x.id,lang:String(x.languageCode||x.languageTag||x.language||'').toLowerCase(),forced:!!x.forced||/forc/i.test(`${x.title||''} ${x.displayTitle||''} ${x.extendedDisplayTitle||''}`),selected:!!x.selected}));
@@ -598,7 +664,7 @@ async function detail1(it){
 }
 
 /* ---------- Connexion avec un compte Plex (code PIN officiel) ---------- */
-const TV='https://plex.tv/api/v2',tvq=t=>`X-Plex-Product=Backstage&X-Plex-Client-Identifier=${cid}${t?'&X-Plex-Token='+encodeURIComponent(t):''}`;
+const TV='https://plex.tv/api/v2',tvq=t=>`X-Plex-Product=NEGFLIX&X-Plex-Client-Identifier=${cid}${t?'&X-Plex-Token='+encodeURIComponent(t):''}`;
 async function tv(path,method,t){const r=await fetch(`${TV}${path}${path.includes('?')?'&':'?'}${tvq(t)}`,{method:method||'GET',headers:{Accept:'application/json'}});if(!r.ok)throw new Error('plex.tv '+r.status);return r.json()}
 /* Connexion Plex dans le même onglet : on part sur plex.tv, puis Plex nous renvoie ici.
    (Une fenêtre à part restait bloquée sur « about:blank » sur téléphone.) */
@@ -903,7 +969,7 @@ async function play(it,fromStart){
       const want=forced?forced.id:0,cur0=(it.subs||[]).find(x=>x.selected);
       if((cur0?cur0.id:0)!==want){try{await pget(`/library/parts/${it.partId}?subtitleStreamID=${want}&allParts=1`,'PUT');(it.subs||[]).forEach(x=>x.selected=x.id===want)}catch(e){}}
     }
-    if(canDirect(it.media)&&!forced){vid.src=purl(it.media.part)}
+    if(canDirect(it.media)&&!forced&&!it.audAlt){vid.src=purl(it.media.part)}
     else{
       const Hls=await hlsP;
       fetch(hlsUrl(it,'decision'),{headers:{Accept:'application/json'}}).catch(()=>{});
@@ -1294,6 +1360,36 @@ function setFT(it){
     im.onerror=()=>{h.textContent=it.title};im.src=it.logo;if(!h.firstChild)h.textContent=it.title}
   else{h.dataset.logo='';h.textContent=it.title}
 }
+/* réalisation, définition et langue audio (pilule « FR ▾ » qui ouvre la liste des pistes) */
+function audList(it){
+  if(!it.audios||!it.audios.length)it.audios=S.src==='demo'?[{id:1,code:'FR',label:'Français',selected:true},{id:2,code:'EN',label:'Anglais (VO)',selected:false}]:[{id:0,code:lc2(it.lang),label:String(it.lang),selected:true}];
+  return it.audios;
+}
+function fillTvBits(it){
+  const d=it.director||(S.src==='demo'?'Lorem Ipsum':'');
+  $('#fDir').textContent=d?'Réalisation : '+d:'';$('#fDir').style.display=d?'':'none';
+  $('#fRes2').textContent=it.res||'';
+  const a=audList(it),cur0=a.find(x=>x.selected)||a[0];
+  $('#fAud').innerHTML=`${esc(cur0.code)}<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>`;
+  $('#fAud').disabled=a.length<2;
+}
+function audClose(){const p=$('#audPop');p.classList.remove('open');p.innerHTML=''}
+$('#fAud').onclick=e=>{
+  e.stopPropagation();const it=F.it;if(!it)return;const p=$('#audPop');
+  if(p.classList.contains('open')){audClose();return}
+  const a=audList(it);
+  p.innerHTML=a.map(x=>`<button role="option" aria-selected="${x.selected}" data-id="${x.id}"><b>${esc(x.code)}</b>${esc(x.label)}</button>`).join('');
+  const r=$('#fAud').getBoundingClientRect();p.style.left=r.left+'px';p.style.top=(r.bottom+10)+'px';p.classList.add('open');
+  p.querySelectorAll('button').forEach(b=>b.onclick=async ev=>{
+    ev.stopPropagation();const id=+b.dataset.id;audClose();
+    if(a.find(x=>x.selected)?.id===id){$('#fAud').focus();return}
+    a.forEach(x=>x.selected=x.id===id);it.audAlt=a[0].id!==id;fillTvBits(it);$('#fAud').focus();
+    if(S.src==='plex'&&it.partId){try{await pget(`/library/parts/${it.partId}?audioStreamID=${id}&allParts=1`,'PUT')}catch(err){}}
+    toast('Langue : '+(a.find(x=>x.id===id)?.label||''));
+  });
+  setTimeout(()=>(p.querySelector('[aria-selected=true]')||p.querySelector('button'))?.focus(),30);
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#audPop'))audClose()});
 function fillFiche(it){
   setFT(it);
   fiche.querySelector('.fdur').textContent=fmt(it.min);fiche.querySelector('.fage').textContent=it.age;
@@ -1304,14 +1400,14 @@ function fillFiche(it){
   if(long)$('#fMore').onclick=()=>{syn.textContent=s;syn.animate?.([{opacity:.4},{opacity:1}],{duration:400})};
   const go=it.offset>60000;
   $('#fPlay').textContent=go?'Reprendre':'Regarder';$('#fRe').style.display=go?'':'none';
-  $('#fRes').textContent=it.res;$('#fLang').textContent=String(it.lang).toUpperCase();
+  $('#fRes').textContent=it.res;$('#fLang').textContent=String(it.lang).toUpperCase();fillTvBits(it);
   const cast=it.cast||[],fig=c=>`<figure>${avatar(c)}<span>${esc(c.name)}</span></figure>`;
   $('#fCast').innerHTML=cast.slice(0,3).map(fig).join('')+(cast.length>3?'<button class="pill" id="fCastMore" style="font-size:12px;padding:8px 14px;align-self:center">PLUS</button>':'');
   if(cast.length>3)$('#fCastMore').onclick=()=>{$('#fCast').innerHTML=cast.map(fig).join('')};
   ficheBtns(it);
   fPo.innerHTML=posterHTML(it);
   const big=bigPoster(it);if(big){const im=new Image();im.onload=()=>{if(F.it===it){const i=fPo.querySelector('img');if(i)i.src=big}};im.src=big}
-  detail(it).then(()=>{if(F.it!==it)return;$('#fLang').textContent=String(it.lang).toUpperCase();setFT(it);
+  detail(it).then(()=>{if(F.it!==it)return;$('#fLang').textContent=String(it.lang).toUpperCase();setFT(it);fillTvBits(it);
     const cast=it.cast||[],fig=c=>`<figure>${avatar(c)}<span>${esc(c.name)}</span></figure>`;
     $('#fCast').innerHTML=cast.slice(0,3).map(fig).join('')+(cast.length>3?'<button class="pill" id="fCastMore" style="font-size:12px;padding:8px 14px;align-self:center">PLUS</button>':'');
     if(cast.length>3)$('#fCastMore').onclick=()=>{$('#fCast').innerHTML=cast.map(fig).join('')};});
@@ -1333,6 +1429,7 @@ function openFiche(it,from){
   exitAmbient&&AMB.key&&exitAmbient(true);
   fillFiche(it);
   const setBg=t=>{if(F.it!==it)return;fiche.style.setProperty('--c',t[0]);fiche.style.setProperty('--c2',t[2]||t[1]);
+    fiche.style.setProperty('--fc',t[0]);
     fiche.style.setProperty('--fg',`radial-gradient(70% 60% at 12% 0%,color-mix(in oklab,${t[0]} 85%,black) 0%,transparent 70%),radial-gradient(60% 70% at 92% 35%,color-mix(in oklab,${t[1]} 75%,black) 0%,transparent 70%),linear-gradient(180deg,color-mix(in oklab,${t[2]||t[1]} 70%,black) 0%,color-mix(in oklab,${t[2]||t[1]} 35%,#020607) 60%,#020607 100%)`)};
   artTone(it).then(setBg);if(S.src==='plex'&&!it.art)detail(it).then(()=>{if(it.art2&&!it.art){it.art=it.art2;delete arts[it.key];artTone(it).then(setBg)}});
   const r0=visible(from);
@@ -1424,6 +1521,10 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 S.all=demoItems();S.sel=2;apply();renderLibs();
 finishLogin().then(done=>{if(done)return;const acct=store.get('acct',null);if(acct)discover(acct);else if(S.cfg.url&&S.cfg.token)connect()});
 document.fonts?.ready.then(layout);
+(()=>{const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('bs_splash')==='1';sessionStorage.setItem('bs_splash','1')}catch(e){}
+  const tvApp=/BackstageTV|NegflixTV/.test(navigator.userAgent);
+  if(seen&&!tvApp){sp.remove();return}
+  sp.classList.add('on');setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},tvApp?1700:1200)})();
 
 /* ==================== Mode télévision (Fire TV, Android TV, ou ?tv=1 pour tester) ====================
    Navigation à la télécommande : flèches, OK, Retour, touches lecture/avance/retour.
@@ -1432,7 +1533,7 @@ const TVM=(()=>{
   const q=new URLSearchParams(location.search);
   if(q.has('tv'))store.set('tv',q.get('tv')!=='0');
   const s=store.get('tv',null);if(s!==null)return !!s;
-  return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV/i.test(navigator.userAgent);
+  return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
 })();
 if(TVM){
   document.body.classList.add('tv');
@@ -1449,9 +1550,10 @@ if(TVM){
     if(e.closest('#tiles'))return true;                                   // la grille défile : toutes ses affiches comptent
     return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
   };
-  const OVER='#fiche,#drawer,#sheet,#player,.menu,#tvLink';
+  const OVER='#fiche,#drawer,#sheet,#player,.menu,#tvLink,#audPop';
   function root(){
     if(isOpen('#tvLink'))return $('#tvLink');
+    if(isOpen('#audPop'))return $('#audPop');
     const m=document.querySelector('.menu.open');if(m)return m;
     if(isOpen('#drawer'))return $('#drawer');
     if(isOpen('#sheet'))return $('#sheet');
@@ -1486,6 +1588,7 @@ if(TVM){
   /* Retour : ferme la couche du dessus ; renvoie false quand il n'y a plus rien à fermer (l'app peut alors se fermer) */
   window.bsBack=function(){
     if(isOpen('#tvLink')){tvLinkClose();return true}
+    if(isOpen('#audPop')){audClose();$('#fAud').focus();return true}
     if($('#player').classList.contains('open')){closePlayer();restore(350);return true}
     if(document.body.classList.contains('ambient')){exitAmbient();return true}
     if(document.querySelector('.menu.open')){const ob=document.querySelector('#nav>button[aria-expanded="true"]');closeMenus();ob?focus(ob):restore(50);return true}

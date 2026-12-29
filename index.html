@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06181a" id="themeC">
-<title>Backstage — interface streaming</title>
+<title>NEGFLIX</title>
 <meta name="claude:search" content="Interface de streaming de films façon Plex, avec un carrousel d'affiches où l'affiche sélectionnée est agrandie et les bords floutés. On filtre, trie et recherche les films, puis on voit le titre, la durée, le classement d'âge, le résumé, la qualité, la langue et le casting. Fond bleu-vert avec vagues sombres. Fonctionne en mode démo ou connecté à un serveur Plex via son API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap">
@@ -208,6 +208,324 @@ body.tv #next {
   opacity: .7 !important;
   margin-bottom: 22px !important;
 }
+#splash {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      180deg,
+      #2e8682,
+      #0b3337 55%,
+      #01080c);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .6s ease;
+}
+#splash img {
+  width: min(62vw, 720px);
+  height: auto;
+  opacity: 0;
+  transform: scale(.92);
+  transition: opacity .7s ease, transform 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+#splash.on img {
+  opacity: 1;
+  transform: none;
+}
+#splash.out {
+  opacity: 0;
+}
+.dlogo {
+  margin: 0 0 6px;
+}
+.dlogo img {
+  display: block;
+  width: 180px;
+  height: auto;
+}
+.fdir {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  display: none;
+}
+.tvp,
+#audPop {
+  display: none;
+}
+#audPop {
+  position: fixed;
+  z-index: 12;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #0e3539;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+  min-width: 220px;
+}
+#audPop.open {
+  display: flex;
+}
+#audPop button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 18px;
+  text-align: left;
+}
+#audPop button b {
+  font-family: Archivo;
+  min-width: 34px;
+}
+#audPop button[aria-selected=true] {
+  background: rgba(255, 255, 255, .12);
+}
+body.tv .fdir {
+  display: block;
+  font-size: 20px;
+  margin: 6px 0 4px;
+}
+body.tv #fiche .fbg {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--fc,#2e8682) 70%, #2e8682) 0%,
+      color-mix(in oklab, var(--fc,#2e8682) 35%, #06161a) 52%,
+      #01080c 100%);
+}
+body.tv .fin {
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 120px;
+  padding: 150px 180px 90px 148px;
+  max-width: none;
+  align-items: center;
+}
+body.tv #fT {
+  font-size: 86px;
+  line-height: .92;
+  margin: 0 0 74px;
+  text-transform: uppercase;
+}
+body.tv #fT img {
+  max-height: 220px;
+}
+body.tv .fmeta {
+  gap: 14px;
+  margin: 0 0 4px;
+}
+body.tv .fdur {
+  font-family: Archivo;
+  font-weight: 800;
+  font-size: 30px;
+  color: #a6efe6;
+}
+body.tv .fage {
+  font-size: 18px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(31, 96, 98, .85);
+}
+body.tv .fyr {
+  display: none;
+}
+body.tv .fsyn {
+  font-size: 29px;
+  line-height: 1.24;
+  font-weight: 300;
+  max-width: 850px;
+  color: #eef7f6;
+}
+body.tv .fsyn .pill,
+body.tv .fcast .pill {
+  font-size: 12px !important;
+  padding: 6px 11px !important;
+  background: rgba(14, 58, 62, .9);
+  vertical-align: middle;
+}
+body.tv .frow {
+  margin: 40px 0 112px;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+body.tv .fbtn,
+body.tv .tvp {
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: rgba(18, 72, 75, .92);
+  box-shadow: none;
+  font-family: Archivo;
+  text-transform: none;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: .01em;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+body.tv .fbtn.sec {
+  font-size: 16px;
+  font-weight: 500;
+  background: rgba(18, 72, 75, .72);
+}
+body.tv .tvres {
+  font-weight: 800;
+  font-size: 22px;
+  margin-left: 30px;
+  padding: 0 22px;
+}
+body.tv .tvaud {
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+  padding: 0 20px;
+}
+body.tv .tvaud svg {
+  width: 12px;
+  height: 8px;
+}
+body.tv .tvaud:disabled {
+  opacity: 1;
+}
+body.tv .frow .rb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: rgba(18, 72, 75, .92);
+  box-shadow: none;
+}
+body.tv #fList {
+  margin-left: 6px;
+}
+body.tv .ftech {
+  display: none;
+}
+body.tv .fcast {
+  gap: 16px;
+  align-items: center;
+}
+body.tv .fcast figure {
+  width: 100px;
+}
+body.tv .fcast figure span {
+  display: none;
+}
+body.tv .fcast .av {
+  width: 100px;
+  background:
+    linear-gradient(
+      180deg,
+      #2e8682,
+      #02151a);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+body.tv .fpw {
+  width: 470px;
+  perspective: none;
+}
+body.tv .dvd {
+  aspect-ratio: 2/3;
+  border-radius: 27px;
+  overflow: hidden;
+  background: #2c3a40;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55);
+}
+body.tv .dvd .art {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+}
+body.tv .dvd .pack,
+body.tv .dvd .sleeve,
+body.tv .fsh {
+  display: none;
+}
+body.tv #fX {
+  top: 40px;
+  left: 40px;
+}
+body.tv #grid {
+  padding: 210px 117px 120px 196px;
+  border-radius: 0;
+  margin-top: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #2e8682 0,
+      #1a5156 38%,
+      #06161b 75%,
+      #01080c 100%);
+}
+body.tv #tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 83px 22px;
+}
+body.tv .tile .ph {
+  border-radius: 19px;
+  background: #2c3a40;
+}
+body.tv .tile b,
+body.tv .tile small {
+  display: none;
+}
+body.tv #burger {
+  top: 90px;
+  left: 58px;
+  width: 59px;
+  height: 59px;
+  background: rgba(18, 72, 75, .95);
+}
+body.tv.scrolled #nav {
+  top: 320px;
+  left: 50px;
+  width: 74px;
+  padding: 22px 0;
+  gap: 22px;
+  border-radius: 999px;
+  align-items: center;
+  background:
+    linear-gradient(
+      180deg,
+      #3a9590,
+      #2b5c66 45%,
+      #14484b);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
+}
+body.tv.scrolled #nav > button {
+  width: 54px;
+  min-height: 54px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+body.tv.scrolled #nav .nl,
+body.tv.scrolled #nav .chev {
+  display: none;
+}
+body.tv.scrolled #nav .ic {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+body.tv.scrolled .menu {
+  left: 150px;
+  top: 320px;
+}
 
 @supports not (aspect-ratio:1){
  .tile .ph{height:0;padding-top:150%}.tile .ph>*{position:absolute;top:0;left:0}
@@ -217,6 +535,7 @@ body.tv #next {
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="logo.webp" alt="" width="1400" height="326"></div>
 
 <style>#app {
   position: relative;
@@ -1469,7 +1788,7 @@ input[type=url] {
 </style>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Menu">
-  <h2 class="wide" style="font-size:20px">Backstage</h2>
+  <h2 class="dlogo"><img src="logo.webp" alt="NEGFLIX" width="1400" height="326"></h2>
   <h3>Bibliothèques</h3>
   <div id="libs"></div>
   <h3>Connexion Plex</h3>
@@ -1868,12 +2187,14 @@ input[type=url] {
 <div id="fiche" role="dialog" aria-modal="true" aria-labelledby="fT">
   <div class="fbg"></div>
   <button id="fX" aria-label="Fermer la fiche">✕</button>
+  <div id="audPop" role="listbox" aria-label="Langue audio"></div>
   <div class="fin">
     <div class="ftx">
       <h1 id="fT" class="wide"></h1>
       <div class="fmeta"><span class="fdur"></span><span class="fage"></span><span class="fyr"></span></div>
+      <p class="fdir" id="fDir"></p>
       <p class="fsyn"></p>
-      <div class="frow"><button class="fbtn" id="fPlay">Regarder</button><button class="fbtn sec" id="fRe">Recommencer</button><button class="rb" id="fList" aria-label="Ma liste"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button class="rb" id="fStar" aria-label="Favori"><svg viewBox="0 0 20 20"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/></svg></button><button class="rb" id="fTrail" aria-label="Bande-annonce"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><div class="ftech"><span id="fRes"></span><span id="fLang"></span></div></div>
+      <div class="frow"><button class="fbtn" id="fPlay">Regarder</button><button class="fbtn sec" id="fRe">Recommencer</button><span class="tvp tvres" id="fRes2"></span><button class="tvp tvaud" id="fAud" aria-haspopup="listbox" aria-label="Langue audio"></button><button class="rb" id="fList" aria-label="Ma liste"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button class="rb" id="fStar" aria-label="Favori"><svg viewBox="0 0 20 20"><path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/></svg></button><button class="rb" id="fTrail" aria-label="Bande-annonce"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><div class="ftech"><span id="fRes"></span><span id="fLang"></span></div></div>
       <div class="fcast" id="fCast"></div>
     </div>
     <div class="fpw"><div class="wrapc"><div class="dvd" id="fCase"><div class="art" id="fPo"></div><div class="sleeve"></div><img class="pack" src="pochette.webp" alt="" draggable="false"></div><div class="fsh"></div></div></div>
@@ -2645,7 +2966,7 @@ body.ambient #grid {
     return '<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Affiche de '.concat(esc(it.title), '"><defs><linearGradient id="').concat(id, '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="').concat(a, '"/><stop offset="1" stop-color="').concat(b, '"/></linearGradient></defs><rect width="200" height="300" fill="url(#').concat(id, ')"/><circle cx="100" cy="205" r="44" fill="').concat(b, '" opacity=".85"/><circle cx="100" cy="205" r="50" fill="').concat(a, '" opacity=".35"/>').concat([0, 1, 2, 3, 4, 5].map((i) => '<rect x="0" y="'.concat(228 + i * 8, '" width="200" height="').concat(3 + i, '" fill="').concat(a, '" opacity=".8"/>')).join(""), '<text x="100" y="').concat(w.length > 1 ? 100 : 112, '" text-anchor="middle" font-family="Archivo" font-stretch="125%" font-weight="900" font-size="19" fill="#fff">').concat(w.map((x, i) => '<tspan x="100" dy="'.concat(i ? 22 : 0, '">').concat(esc(x.toUpperCase()), "</tspan>")).join(""), '</text><text x="100" y="').concat((w.length > 1 ? 100 : 112) + (w.length - 1) * 22 + 34, '" text-anchor="middle" font-family="Nunito Sans" font-size="8" fill="#fff" opacity=".75" letter-spacing="2">').concat(it.year, "</text></svg>");
   }, purl2 = function(path, extra = "") {
     const u = S.cfg.url.replace(/\/+$/, "");
-    return "".concat(u).concat(path).concat(path.includes("?") ? "&" : "?", "X-Plex-Token=").concat(encodeURIComponent(S.cfg.token), "&X-Plex-Client-Identifier=").concat(cid, "&X-Plex-Product=Backstage").concat(extra);
+    return "".concat(u).concat(path).concat(path.includes("?") ? "&" : "?", "X-Plex-Token=").concat(encodeURIComponent(S.cfg.token), "&X-Plex-Client-Identifier=").concat(cid, "&X-Plex-Product=NEGFLIX").concat(extra);
   }, mapPlex2 = function(m) {
     var _a2, _b, _c, _d, _e;
     const md = ((_a2 = m.Media) == null ? void 0 : _a2[0]) || {};
@@ -3332,6 +3653,21 @@ body.ambient #grid {
       h.dataset.logo = "";
       h.textContent = it.title;
     }
+  }, audList2 = function(it) {
+    if (!it.audios || !it.audios.length) it.audios = S.src === "demo" ? [{ id: 1, code: "FR", label: "Français", selected: true }, { id: 2, code: "EN", label: "Anglais (VO)", selected: false }] : [{ id: 0, code: lc2(it.lang), label: String(it.lang), selected: true }];
+    return it.audios;
+  }, fillTvBits2 = function(it) {
+    const d = it.director || (S.src === "demo" ? "Lorem Ipsum" : "");
+    $("#fDir").textContent = d ? "Réalisation : " + d : "";
+    $("#fDir").style.display = d ? "" : "none";
+    $("#fRes2").textContent = it.res || "";
+    const a = audList2(it), cur0 = a.find((x) => x.selected) || a[0];
+    $("#fAud").innerHTML = "".concat(esc(cur0.code), '<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>');
+    $("#fAud").disabled = a.length < 2;
+  }, audClose2 = function() {
+    const p = $("#audPop");
+    p.classList.remove("open");
+    p.innerHTML = "";
   }, fillFiche2 = function(it) {
     setFT2(it);
     fiche.querySelector(".fdur").textContent = fmt(it.min);
@@ -3350,6 +3686,7 @@ body.ambient #grid {
     $("#fRe").style.display = go3 ? "" : "none";
     $("#fRes").textContent = it.res;
     $("#fLang").textContent = String(it.lang).toUpperCase();
+    fillTvBits2(it);
     const cast = it.cast || [], fig = (c) => "<figure>".concat(avatar(c), "<span>").concat(esc(c.name), "</span></figure>");
     $("#fCast").innerHTML = cast.slice(0, 3).map(fig).join("") + (cast.length > 3 ? '<button class="pill" id="fCastMore" style="font-size:12px;padding:8px 14px;align-self:center">PLUS</button>' : "");
     if (cast.length > 3) $("#fCastMore").onclick = () => {
@@ -3372,6 +3709,7 @@ body.ambient #grid {
       if (F.it !== it) return;
       $("#fLang").textContent = String(it.lang).toUpperCase();
       setFT2(it);
+      fillTvBits2(it);
       const cast2 = it.cast || [], fig2 = (c) => "<figure>".concat(avatar(c), "<span>").concat(esc(c.name), "</span></figure>");
       $("#fCast").innerHTML = cast2.slice(0, 3).map(fig2).join("") + (cast2.length > 3 ? '<button class="pill" id="fCastMore" style="font-size:12px;padding:8px 14px;align-self:center">PLUS</button>' : "");
       if (cast2.length > 3) $("#fCastMore").onclick = () => {
@@ -3410,6 +3748,7 @@ body.ambient #grid {
       if (F.it !== it) return;
       fiche.style.setProperty("--c", t[0]);
       fiche.style.setProperty("--c2", t[2] || t[1]);
+      fiche.style.setProperty("--fc", t[0]);
       fiche.style.setProperty("--fg", "radial-gradient(70% 60% at 12% 0%,color-mix(in oklab,".concat(t[0], " 85%,black) 0%,transparent 70%),radial-gradient(60% 70% at 92% 35%,color-mix(in oklab,").concat(t[1], " 75%,black) 0%,transparent 70%),linear-gradient(180deg,color-mix(in oklab,").concat(t[2] || t[1], " 70%,black) 0%,color-mix(in oklab,").concat(t[2] || t[1], " 35%,#020607) 60%,#020607 100%)"));
     };
     artTone2(it).then(setBg);
@@ -3528,7 +3867,7 @@ body.ambient #grid {
     clearTimeout(tt);
     tt = setTimeout(() => t.classList.remove("on"), 2200);
   };
-  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, setFT = setFT2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
+  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, setFT = setFT2, audList = audList2, fillTvBits = fillTvBits2, audClose = audClose2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const store = { get(k, d) {
@@ -3623,6 +3962,11 @@ body.ambient #grid {
     apply2();
     renderLibs2();
   }
+  const LC = { fre: "FR", fra: "FR", fr: "FR", eng: "EN", en: "EN", spa: "ES", es: "ES", ger: "DE", deu: "DE", de: "DE", ita: "IT", it: "IT", jpn: "JA", ja: "JA", por: "PT", pt: "PT", kor: "KO", ko: "KO", chi: "ZH", zho: "ZH", zh: "ZH", rus: "RU", ru: "RU", ara: "AR", ar: "AR", dut: "NL", nld: "NL", nl: "NL", hin: "HI" };
+  const lc2 = (v) => {
+    v = String(v || "").toLowerCase().split(/[-_]/)[0];
+    return LC[v] || (v ? v.slice(0, 2).toUpperCase() : "—");
+  };
   async function detail1(it) {
     var _a2, _b, _c, _d, _e, _f, _g;
     try {
@@ -3630,6 +3974,8 @@ body.ambient #grid {
       const st = (((_d = (_c = (_b = (_a2 = m.Media) == null ? void 0 : _a2[0]) == null ? void 0 : _b.Part) == null ? void 0 : _c[0]) == null ? void 0 : _d.Stream) || []).filter((s) => s.streamType === 2);
       const a = st.find((s) => s.selected) || st.find((s) => s.default) || st[0];
       it.lang = a ? a.language || a.languageTag || a.displayTitle || "—" : "—";
+      it.audios = st.map((x) => ({ id: x.id, code: lc2(x.languageCode || x.languageTag || x.language), label: x.displayTitle || x.language || "Piste", selected: x === a }));
+      it.director = (m.Director || []).map((d) => d.tag).slice(0, 2).join(", ");
       if (m.Role) it.cast = m.Role.map((r) => ({ name: r.tag, img: r.thumb, role: r.role }));
       const part = (_g = (_f = (_e = m.Media) == null ? void 0 : _e[0]) == null ? void 0 : _f.Part) == null ? void 0 : _g[0];
       it.partId = part == null ? void 0 : part.id;
@@ -3642,7 +3988,7 @@ body.ambient #grid {
       it.lang = "—";
     }
   }
-  const TV = "https://plex.tv/api/v2", tvq = (t) => "X-Plex-Product=Backstage&X-Plex-Client-Identifier=".concat(cid).concat(t ? "&X-Plex-Token=" + encodeURIComponent(t) : "");
+  const TV = "https://plex.tv/api/v2", tvq = (t) => "X-Plex-Product=NEGFLIX&X-Plex-Client-Identifier=".concat(cid).concat(t ? "&X-Plex-Token=" + encodeURIComponent(t) : "");
   async function tv(path, method, t) {
     const r = await fetch("".concat(TV).concat(path).concat(path.includes("?") ? "&" : "?").concat(tvq(t)), { method: method || "GET", headers: { Accept: "application/json" } });
     if (!r.ok) throw new Error("plex.tv " + r.status);
@@ -3861,7 +4207,7 @@ body.ambient #grid {
           }
         }
       }
-      if (canDirect2(it.media) && !forced) {
+      if (canDirect2(it.media) && !forced && !it.audAlt) {
         vid.src = purl2(it.media.part);
       } else {
         const Hls = await hlsP;
@@ -4479,6 +4825,50 @@ body.ambient #grid {
   const fiche = $("#fiche"), fPo = $("#fPo"), fCase = $("#fCase");
   const bigPoster = (it) => it.thumbRaw && S.src === "plex" ? img(it.thumbRaw, 900, 1350) : "";
   const posterHTML = (it) => it.thumb ? '<img src="'.concat(esc(it.thumb), '" alt="">') : poster2(it);
+  $("#fAud").onclick = (e) => {
+    e.stopPropagation();
+    const it = F.it;
+    if (!it) return;
+    const p = $("#audPop");
+    if (p.classList.contains("open")) {
+      audClose2();
+      return;
+    }
+    const a = audList2(it);
+    p.innerHTML = a.map((x) => '<button role="option" aria-selected="'.concat(x.selected, '" data-id="').concat(x.id, '"><b>').concat(esc(x.code), "</b>").concat(esc(x.label), "</button>")).join("");
+    const r = $("#fAud").getBoundingClientRect();
+    p.style.left = r.left + "px";
+    p.style.top = r.bottom + 10 + "px";
+    p.classList.add("open");
+    p.querySelectorAll("button").forEach((b) => b.onclick = async (ev) => {
+      var _a2, _b;
+      ev.stopPropagation();
+      const id = +b.dataset.id;
+      audClose2();
+      if (((_a2 = a.find((x) => x.selected)) == null ? void 0 : _a2.id) === id) {
+        $("#fAud").focus();
+        return;
+      }
+      a.forEach((x) => x.selected = x.id === id);
+      it.audAlt = a[0].id !== id;
+      fillTvBits2(it);
+      $("#fAud").focus();
+      if (S.src === "plex" && it.partId) {
+        try {
+          await pget("/library/parts/".concat(it.partId, "?audioStreamID=").concat(id, "&allParts=1"), "PUT");
+        } catch (err) {
+        }
+      }
+      toast2("Langue : " + (((_b = a.find((x) => x.id === id)) == null ? void 0 : _b.label) || ""));
+    });
+    setTimeout(() => {
+      var _a2;
+      return (_a2 = p.querySelector("[aria-selected=true]") || p.querySelector("button")) == null ? void 0 : _a2.focus();
+    }, 30);
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#audPop")) audClose2();
+  });
   const visible = (el) => {
     if (!el || !el.isConnected) return null;
     const r = el.getBoundingClientRect();
@@ -4666,16 +5056,36 @@ body.ambient #grid {
     else if (S.cfg.url && S.cfg.token) connect();
   });
   (_a = document.fonts) == null ? void 0 : _a.ready.then(layout2);
+  (() => {
+    const sp = $("#splash");
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("bs_splash") === "1";
+      sessionStorage.setItem("bs_splash", "1");
+    } catch (e) {
+    }
+    const tvApp = /BackstageTV|NegflixTV/.test(navigator.userAgent);
+    if (seen && !tvApp) {
+      sp.remove();
+      return;
+    }
+    sp.classList.add("on");
+    setTimeout(() => {
+      sp.classList.add("out");
+      setTimeout(() => sp.remove(), 700);
+    }, tvApp ? 1700 : 1200);
+  })();
   const TVM = (() => {
     const q = new URLSearchParams(location.search);
     if (q.has("tv")) store.set("tv", q.get("tv") !== "0");
     const s = store.get("tv", null);
     if (s !== null) return !!s;
-    return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV/i.test(navigator.userAgent);
+    return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
   })();
   if (TVM) {
     let root2 = function() {
       if (isOpen("#tvLink")) return $("#tvLink");
+      if (isOpen("#audPop")) return $("#audPop");
       const m = document.querySelector(".menu.open");
       if (m) return m;
       if (isOpen("#drawer")) return $("#drawer");
@@ -4846,7 +5256,7 @@ body.ambient #grid {
       if (e.closest("#tiles")) return true;
       return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
     };
-    const OVER = "#fiche,#drawer,#sheet,#player,.menu,#tvLink";
+    const OVER = "#fiche,#drawer,#sheet,#player,.menu,#tvLink,#audPop";
     const cands = (r) => [...r.querySelectorAll(FOC)].filter((e) => shown(e) && (r !== document.body || !e.closest(OVER)));
     let lastGood = null;
     const focus = (e) => {
@@ -4875,6 +5285,11 @@ body.ambient #grid {
     window.bsBack = function() {
       if (isOpen("#tvLink")) {
         tvLinkClose2();
+        return true;
+      }
+      if (isOpen("#audPop")) {
+        audClose2();
+        $("#fAud").focus();
         return true;
       }
       if ($("#player").classList.contains("open")) {

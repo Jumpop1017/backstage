@@ -22,7 +22,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tv
-          name: Backstage pour Fire TV
-          body: "Application Backstage pour Fire TV / Android TV. Lien direct : https://github.com/Jumpop1017/backstage/releases/download/tv/backstage-tv.apk"
+          name: NEGFLIX pour Fire TV
+          body: "Application NEGFLIX pour Fire TV / Android TV. Lien direct : https://github.com/Jumpop1017/backstage/releases/download/tv/backstage-tv.apk"
           files: backstage-tv.apk
           make_latest: true

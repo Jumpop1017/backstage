@@ -12,7 +12,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
-/** Backstage pour Fire TV : le site en plein écran, piloté à la télécommande. */
+/** NEGFLIX pour Fire TV : le site en plein écran, piloté à la télécommande. */
 public class MainActivity extends Activity {
     private static final String URL = "https://jumpop1017.github.io/backstage/?tv=1";
     private WebView web;
@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " BackstageTV/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " BackstageTV/1.1 NegflixTV/1.1");
 
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return false; }
