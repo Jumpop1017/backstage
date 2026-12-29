@@ -2,6 +2,7 @@
 name: App Fire TV
 on:
   push:
+    branches: [main]
     paths: ['android/**', '.github/workflows/tv-apk.yml']
   workflow_dispatch:
 permissions:

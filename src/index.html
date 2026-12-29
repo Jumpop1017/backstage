@@ -570,7 +570,7 @@ input[type=text],input[type=password],input[type=url]{width:100%;font:16px "Nuni
 <style>
 #pBlack{position:fixed;inset:-60px;background:#000;z-index:79;display:none}
 body.pl-open #pBlack{display:block}
-html:has(body.pl-open),body.pl-open{background:#000!important;overflow:hidden}
+html.pl-open,body.pl-open{background:#000!important;overflow:hidden}
 body.pl-open #player{background:#000}
 /* 2) fondus noirs permanents en haut et en bas de l'écran sur téléphone */
 .edge{position:fixed;left:0;right:0;z-index:28;pointer-events:none;display:none}
@@ -675,6 +675,8 @@ body.saver #grid,body.ambient #grid{visibility:hidden}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:is(.menu,#drawer,#audPop,#zz){background:#2a0718!important}}
 #pTip{padding:6px;text-align:center}#pTip img{display:none;width:200px;border-radius:8px;margin-bottom:5px}#pTip.im img{display:block}
 
+#pTitle{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){#pQ{max-width:96px}#ptop{gap:8px}}
 /* ---------- TV ---------- */
 html.tvr{overflow:hidden;scrollbar-gutter:auto!important}
 body.tv{overflow:hidden;background:#14030c}
@@ -725,7 +727,7 @@ body.tv .fcast .av{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 #tvpPv img{display:none;width:384px;height:216px;object-fit:cover;border-radius:14px;background:#000}
 #tvpPv.im img{display:block}
 #tvp.scrub #tvpPv{visibility:visible}
-body.nplay,html:has(body.nplay){background:transparent!important}
+html.nplay,body.nplay{background:transparent!important}
 body.nplay #player{background:transparent!important}
 body.nplay :is(#pBlack,#vid,#tvbg,#zz){display:none!important}
 </style>
@@ -1123,10 +1125,10 @@ const nvid=NAT&&(()=>{
     poster:{set(){},get:()=>''},srcObject:{set(){},get:()=>null},muted:{value:false,writable:true},volume:{value:1,writable:true}
   });
   el.play=()=>{st.want=true;NAT.play();return Promise.resolve()};
-  el.pause=()=>{const w=st.want;st.want=false;NAT.pause();if(w)fire('pause')};
+  el.pause=()=>{const w=st.want;st.pos=now();st.at=performance.now();st.want=st.play=false;NAT.pause();if(w)fire('pause')};
   el.load=()=>{};el.canPlayType=()=>'';
-  el.open=o=>{Object.assign(st,{pos:(o.start||0)/1000,at:performance.now(),dur:0,buf:0,play:false,want:true,seek:false,src:o.url});document.body.classList.add('nplay');NAT.open(JSON.stringify(o));fire('waiting')};
-  el.stop=()=>{st.want=st.play=false;st.dur=0;document.body.classList.remove('nplay');NAT.stop()};
+  el.open=o=>{Object.assign(st,{pos:(o.start||0)/1000,at:performance.now(),dur:0,buf:0,play:false,want:true,seek:false,src:o.url});document.documentElement.classList.add('nplay');document.body.classList.add('nplay');NAT.open(JSON.stringify(o));fire('waiting')};
+  el.stop=()=>{st.want=st.play=false;st.dur=0;document.documentElement.classList.remove('nplay');document.body.classList.remove('nplay');NAT.stop()};
   /* messages de l'app : position, tampon, état */
   window.negEvt=(n,a)=>{
     a=a||{};if(a.pos!=null&&!(st.seek&&n==='tick')){st.pos=a.pos/1000;st.at=performance.now()}if(a.dur>0)st.dur=a.dur/1000;if(a.buf!=null)st.buf=a.buf/1000;
@@ -1208,8 +1210,8 @@ function chkStart(){
   if(t>.05&&P.fix<4){P.fix++;try{vid.currentTime=P.start}catch(e){}}        // reparti du début : on revient au bon endroit
 }
 async function play(it,fromStart){
-  closeAll();exitAmbient(true);if(P.it!==it){P.retry=false;P.qi=null;P.stalls=[];P.natFail=false;P.fin=0}P.it=it;P.started=false;P.pausedAt=0;P.fix=0;$('#pQ').value=store.get('qual','auto');if(P.hls){P.hls.destroy();P.hls=null}if(P.sess&&S.src==='plex')fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});P.sess='bs'+Math.random().toString(36).slice(2,10);
-  document.body.classList.add('pl-open');$('#themeC').content='#000000';
+  closeAll();exitAmbient(true);if(P.it!==it){P.retry=false;P.qi=null;P.stalls=[];P.natFail=false;P.fin=0}P.it=it;P.started=false;P.pausedAt=0;P.fix=0;P.start=S.src==='plex'&&!fromStart?(it.offset||0)/1000:0;$('#pQ').value=store.get('qual','auto');if(P.hls){P.hls.destroy();P.hls=null}if(P.sess&&S.src==='plex')fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});P.sess='bs'+Math.random().toString(36).slice(2,10);
+  document.documentElement.classList.add('pl-open');document.body.classList.add('pl-open');$('#themeC').content='#000000';
   $('#pTitle').textContent=it.title;$('#pSub').hidden=true;P.openedAt=performance.now();tone(it).then(t=>{PL.style.setProperty('--c',t[0]);PL.style.setProperty('--c2',t[1])});const again=$('#player').classList.contains('open');$('#player').classList.add('open');pmsg('Chargement…');wake();if(tvpOpen)tvpOpen(it,again);
   if(!TVM&&!matchMedia('(pointer:coarse)').matches)$('#player').requestFullscreen?.().catch(()=>{});
   vid.poster=it.art||'';
@@ -1266,14 +1268,14 @@ function report(state){
   fetch(purl(`/:/timeline?ratingKey=${it.key}&key=${encodeURIComponent('/library/metadata/'+it.key)}&state=${state}&time=${t}&duration=${it.dms}&X-Plex-Session-Identifier=${P.sess}`),{headers:{Accept:'application/json'}}).catch(()=>{});
 }
 function closePlayer(){
-  document.body.classList.remove('pl-open');$('#themeC').content='#14030c';
+  document.documentElement.classList.remove('pl-open');document.body.classList.remove('pl-open');$('#themeC').content='#14030c';
   if($('#player').classList.contains('land')||$('#pLand').getAttribute('aria-pressed')==='true')setLand(false);
   if(!$('#player').classList.contains('open'))return;
   report('stopped');clearInterval(P.timer);
   if(S.src==='plex'&&P.sess&&!P.direct)fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});
   if(P.hls){P.hls.destroy();P.hls=null}
   if(P.demo){cancelAnimationFrame(P.demo);P.demo=null}
-  if(nvid){vid.pause();vid.stop()}else{vid.pause();vid.removeAttribute('src');vid.srcObject=null;vid.load()}
+  if(nvid)vid.stop();else{vid.pause();vid.removeAttribute('src');vid.srcObject=null;vid.load()}
   BIF.clear();
   $('#player').classList.remove('open');pmsg('');bgKey='';if(tvpClose)tvpClose();
   if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
@@ -1337,7 +1339,7 @@ vid.addEventListener('waiting',()=>{pmsg('Chargement…');
 });
 function restartAt(t){const it=P.it;if(!it)return;it.offset=t*1000;const keep=P.qi;P.restart=true;play(it,false).then(()=>{P.restart=false});P.qi=keep}
 $('#pQ').onchange=e=>{store.set('qual',e.target.value);P.qi=null;if(P.it&&S.src==='plex'){toast('Qualité : '+e.target.selectedOptions[0].text);restartAt(posNow())}};
-vid.addEventListener('pause',()=>{report('paused');wake();P.pausedAt=performance.now();
+vid.addEventListener('pause',()=>{if(!PL.classList.contains('open'))return;report('paused');wake();P.pausedAt=performance.now();
   if(P.hls)P.hls.config.maxBufferLength=Math.max(P.hls.config.maxBufferLength,TVM?60:90)});   // la suite continue de se charger pendant la pause
 /* Reprise après une longue pause : si l'image ne repart pas toute seule, on relance le chargement puis, en dernier recours, le flux */
 vid.addEventListener('play',()=>{
@@ -2102,9 +2104,10 @@ if(TVM){
       if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}wake();return;
     }
     if(idle){                                                   // commandes cachées : OK = pause, ◀ ▶ = avancer / reculer, ▲ ▼ = afficher
+      wake();                                                   // d'abord visibles : un élément caché ne peut pas être sélectionné
       if(ok){pf($('#tvpPP'));ptoggle()}
       else if(k==='ArrowRight'||k==='ArrowLeft'){pf(bar);scrub((k==='ArrowRight'?1:-1)*step(e))}
-      else{pf($('#tvpPP'));wake()}
+      else pf($('#tvpPP'))
       tpUpd();return;
     }
     wake();

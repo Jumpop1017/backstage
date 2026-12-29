@@ -3051,7 +3051,7 @@ input[type=url] {
 body.pl-open #pBlack {
   display: block;
 }
-html:has(body.pl-open),
+html.pl-open,
 body.pl-open {
   background: #000 !important;
   overflow: hidden;
@@ -3473,6 +3473,20 @@ body.ambient #grid {
 #pTip.im img {
   display: block;
 }
+#pTitle {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width:760px) {
+  #pQ {
+    max-width: 96px;
+  }
+  #ptop {
+    gap: 8px;
+  }
+}
 html.tvr {
   overflow: hidden;
   scrollbar-gutter: auto !important;
@@ -3792,8 +3806,8 @@ body.tv .fcast .av {
 #tvp.scrub #tvpPv {
   visibility: visible;
 }
-body.nplay,
-html:has(body.nplay) {
+html.nplay,
+body.nplay {
   background: transparent !important;
 }
 body.nplay #player {
@@ -4237,6 +4251,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     });
   }, closePlayer2 = function() {
     var _a2;
+    document.documentElement.classList.remove("pl-open");
     document.body.classList.remove("pl-open");
     $("#themeC").content = "#14030c";
     if ($("#player").classList.contains("land") || $("#pLand").getAttribute("aria-pressed") === "true") setLand2(false);
@@ -4253,10 +4268,8 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
       cancelAnimationFrame(P.demo);
       P.demo = null;
     }
-    if (nvid) {
-      vid.pause();
-      vid.stop();
-    } else {
+    if (nvid) vid.stop();
+    else {
       vid.pause();
       vid.removeAttribute("src");
       vid.srcObject = null;
@@ -5251,7 +5264,9 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     };
     el.pause = () => {
       const w = st.want;
-      st.want = false;
+      st.pos = now();
+      st.at = performance.now();
+      st.want = st.play = false;
       NAT.pause();
       if (w) fire("pause");
     };
@@ -5260,6 +5275,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     el.canPlayType = () => "";
     el.open = (o) => {
       Object.assign(st, { pos: (o.start || 0) / 1e3, at: performance.now(), dur: 0, buf: 0, play: false, want: true, seek: false, src: o.url });
+      document.documentElement.classList.add("nplay");
       document.body.classList.add("nplay");
       NAT.open(JSON.stringify(o));
       fire("waiting");
@@ -5267,6 +5283,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     el.stop = () => {
       st.want = st.play = false;
       st.dur = 0;
+      document.documentElement.classList.remove("nplay");
       document.body.classList.remove("nplay");
       NAT.stop();
     };
@@ -5400,6 +5417,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     P.started = false;
     P.pausedAt = 0;
     P.fix = 0;
+    P.start = S.src === "plex" && !fromStart ? (it.offset || 0) / 1e3 : 0;
     $("#pQ").value = store.get("qual", "auto");
     if (P.hls) {
       P.hls.destroy();
@@ -5408,6 +5426,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     if (P.sess && S.src === "plex") fetch(purl2("/video/:/transcode/universal/stop?session=" + P.sess)).catch(() => {
     });
     P.sess = "bs" + Math.random().toString(36).slice(2, 10);
+    document.documentElement.classList.add("pl-open");
     document.body.classList.add("pl-open");
     $("#themeC").content = "#000000";
     $("#pTitle").textContent = it.title;
@@ -5669,6 +5688,7 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
     }
   };
   vid.addEventListener("pause", () => {
+    if (!PL.classList.contains("open")) return;
     report2("paused");
     wake2();
     P.pausedAt = performance.now();
@@ -6835,16 +6855,14 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
         return;
       }
       if (idle) {
+        wake2();
         if (ok) {
           pf($("#tvpPP"));
           ptoggle();
         } else if (k === "ArrowRight" || k === "ArrowLeft") {
           pf(bar);
           scrub2((k === "ArrowRight" ? 1 : -1) * step(e));
-        } else {
-          pf($("#tvpPP"));
-          wake2();
-        }
+        } else pf($("#tvpPP"));
         tpUpd2();
         return;
       }
