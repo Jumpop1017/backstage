@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06181a" id="themeC">
+<meta name="theme-color" content="#14030c" id="themeC">
 <title>NEGFLIX</title>
 <meta name="claude:search" content="Interface de streaming de films façon Plex, avec un carrousel d'affiches où l'affiche sélectionnée est agrandie et les bords floutés. On filtre, trie et recherche les films, puis on voit le titre, la durée, le classement d'âge, le résumé, la qualité, la langue et le casting. Fond bleu-vert avec vagues sombres. Fonctionne en mode démo ou connecté à un serveur Plex via son API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,10 +11,10 @@
 <style>
 @property --c{syntax:'<color>';inherits:true;initial-value:#2f8783}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#123c3d}
-:root{color-scheme:dark;--c:#2f8783;--c2:#123c3d;transition:--c .6s ease,--c2 .6s ease;--teal:var(--c);--teal2:color-mix(in oklab,var(--c) 55%,var(--c2));--deep:color-mix(in oklab,var(--c2) 72%,black);--night:color-mix(in oklab,var(--c2) 30%,#020606);--ui:color-mix(in oklab,var(--c) 62%,var(--c2));--ui2:color-mix(in oklab,var(--c2) 82%,white);--panel:color-mix(in oklab,var(--c2) 60%,#030a0b);--hi:color-mix(in oklab,var(--c) 75%,white);--ink:#eaf7f5;--soft:color-mix(in oklab,var(--c) 40%,white);--acc:color-mix(in oklab,var(--c) 45%,white);--bt:8dvh;--bh:66dvh}
+:root{color-scheme:dark;--brand:#6f003f;--brand2:#4a0030;--gold:#e0903f;--c:#7a1048;--c2:#2a0718;transition:--c .6s ease,--c2 .6s ease;--teal:var(--c);--teal2:color-mix(in oklab,#5c0636 78%,var(--c2));--deep:color-mix(in oklab,var(--c2) 72%,black);--night:color-mix(in oklab,var(--c2) 30%,#020606);--ui:color-mix(in oklab,#7a0c48 74%,var(--c));--ui2:color-mix(in oklab,#3a0d26 78%,var(--c2));--panel:color-mix(in oklab,#24061a 82%,var(--c2));--hi:color-mix(in oklab,#a3185f 80%,var(--c));--ink:#eaf7f5;--soft:color-mix(in oklab,#e0903f 55%,white);--acc:#f0a654;--bt:8dvh;--bh:66dvh}
 *{box-sizing:border-box;min-width:0}
 html{overscroll-behavior-y:none;scrollbar-gutter:stable}
-body{margin:0;background:#06181a;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
+body{margin:0;background:#14030c;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .wide{font-family:Archivo,system-ui,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase}
@@ -34,21 +34,21 @@ body.tv.tv-car .card.sel{box-shadow:0 0 0 4px #fff,0 0 50px rgba(255,255,255,.45
 body.tv #pLand,body.tv .pvol,body.tv #prev,body.tv #next{display:none}
 #tvLink{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
 #tvLink.open{display:grid}
-.tvl{text-align:center;padding:48px 64px;border-radius:28px;background:#0d2427;max-width:760px}
+.tvl{text-align:center;padding:48px 64px;border-radius:28px;background:#2a0718;max-width:760px}
 .tvl h2{font-size:40px;margin:0 0 18px}.tvl p{font-size:22px;opacity:.85;margin:8px 0}
 .tvl-url{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--acc,#7ff0e4);margin:6px 0 14px}
 .tvl-code{font-family:Archivo,sans-serif;font-weight:800;font-size:96px;letter-spacing:.18em;margin:10px 0 6px}
 .tvl-st{font-size:18px!important;opacity:.7!important;margin-bottom:22px!important}
 
 /* ---------- Écran de démarrage NEGFLIX ---------- */
-#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(180deg,#2e8682,#0b3337 55%,#01080c);pointer-events:none;opacity:1;transition:opacity .6s ease}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(80% 70% at 50% 40%,#3d0a26,#14030c 70%,#060105);pointer-events:none;opacity:1;transition:opacity .6s ease}
 #splash img{width:min(62vw,720px);height:auto;opacity:0;transform:scale(.92);transition:opacity .7s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
 #splash.on img{opacity:1;transform:none}
 #splash.out{opacity:0}
 .dlogo{margin:0 0 6px}.dlogo img{display:block;width:180px;height:auto}
 .fdir{margin:0 0 10px;font-size:15px;font-weight:700;display:none}
 .tvp,#audPop{display:none}
-#audPop{position:fixed;z-index:12;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:#0e3539;box-shadow:0 18px 40px rgba(0,0,0,.5);min-width:220px}
+#audPop{position:fixed;z-index:12;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:#2a0718;box-shadow:0 18px 40px rgba(0,0,0,.5);min-width:220px}
 #audPop.open{display:flex}
 #audPop button{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:12px;font-size:18px;text-align:left}
 #audPop button b{font-family:Archivo;min-width:34px}
@@ -56,47 +56,66 @@ body.tv #pLand,body.tv .pvol,body.tv #prev,body.tv #next{display:none}
 
 /* ---------- Interface TV (maquettes STREAMING_WEB_TV) : page dessinée en 1920×1080 ---------- */
 body.tv .fdir{display:block;font-size:20px;margin:6px 0 4px}
-body.tv #fiche .fbg{background:linear-gradient(180deg,color-mix(in oklab,var(--fc,#2e8682) 70%,#2e8682) 0%,color-mix(in oklab,var(--fc,#2e8682) 35%,#06161a) 52%,#01080c 100%)}
+body.tv #fiche .fbg{background:linear-gradient(180deg,color-mix(in oklab,var(--fc,#7a1048) 80%,#6f003f) 0%,color-mix(in oklab,var(--fc,#7a1048) 32%,#16030d) 52%,#050104 100%)}
 body.tv .fin{grid-template-columns:minmax(0,1fr) 470px;gap:120px;padding:150px 180px 90px 148px;max-width:none;align-items:center}
 body.tv #fT{font-size:86px;line-height:.92;margin:0 0 74px;text-transform:uppercase}
 body.tv #fT img{max-height:220px}
 body.tv .fmeta{gap:14px;margin:0 0 4px}
-body.tv .fdur{font-family:Archivo;font-weight:800;font-size:30px;color:#a6efe6}
-body.tv .fage{font-size:18px;padding:4px 9px;border-radius:10px;background:rgba(31,96,98,.85)}
+body.tv .fdur{font-family:Archivo;font-weight:800;font-size:30px;color:#f3b36c}
+body.tv .fage{font-size:18px;padding:4px 9px;border-radius:10px;background:rgba(111,0,63,.9)}
 body.tv .fyr{display:none}
 body.tv .fsyn{font-size:29px;line-height:1.24;font-weight:300;max-width:850px;color:#eef7f6}
-body.tv .fsyn .pill,body.tv .fcast .pill{font-size:12px!important;padding:6px 11px!important;background:rgba(14,58,62,.9);vertical-align:middle}
+body.tv .fsyn .pill,body.tv .fcast .pill{font-size:12px!important;padding:6px 11px!important;background:rgba(74,0,48,.92);vertical-align:middle}
 body.tv .frow{margin:40px 0 112px;gap:18px;align-items:center;flex-wrap:nowrap}
-body.tv .fbtn,body.tv .tvp{min-height:56px;padding:0 24px;border-radius:999px;background:rgba(18,72,75,.92);box-shadow:none;font-family:Archivo;text-transform:none;font-weight:600;font-size:21px;letter-spacing:.01em;display:inline-flex;align-items:center;white-space:nowrap}
-body.tv .fbtn.sec{font-size:16px;font-weight:500;background:rgba(18,72,75,.72)}
+body.tv .fbtn,body.tv .tvp{min-height:56px;padding:0 24px;border-radius:999px;background:rgba(111,0,63,.88);box-shadow:none;font-family:Archivo;text-transform:none;font-weight:600;font-size:21px;letter-spacing:.01em;display:inline-flex;align-items:center;white-space:nowrap}
+body.tv .fbtn.sec{font-size:16px;font-weight:500;background:rgba(111,0,63,.62)}
 body.tv .tvres{font-weight:800;font-size:22px;margin-left:30px;padding:0 22px}
 body.tv .tvaud{gap:8px;font-weight:800;font-size:17px;padding:0 20px}
 body.tv .tvaud svg{width:12px;height:8px}
 body.tv .tvaud:disabled{opacity:1}
-body.tv .frow .rb{width:48px;height:48px;flex:none;background:rgba(18,72,75,.92);box-shadow:none}
+body.tv .frow .rb{width:48px;height:48px;flex:none;background:rgba(111,0,63,.88);box-shadow:none}
 body.tv #fList{margin-left:6px}
 body.tv .ftech{display:none}
 body.tv .fcast{gap:16px;align-items:center}
 body.tv .fcast figure{width:100px}
 body.tv .fcast figure span{display:none}
-body.tv .fcast .av{width:100px;background:linear-gradient(180deg,#2e8682,#02151a);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+body.tv .fcast .av{width:100px;background:linear-gradient(180deg,#8a0a4f,#1f0412);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 body.tv .fpw{width:470px;perspective:none}
-body.tv .dvd{aspect-ratio:2/3;border-radius:27px;overflow:hidden;background:#2c3a40;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+body.tv .dvd{aspect-ratio:2/3;border-radius:27px;overflow:hidden;background:#2e1222;box-shadow:0 30px 70px rgba(0,0,0,.55)}
 body.tv .dvd .art{inset:0;top:0;left:0;right:0;height:100%}
 body.tv .dvd .pack,body.tv .dvd .sleeve,body.tv .fsh{display:none}
 body.tv #fX{top:40px;left:40px}
 
 /* grille TV : 6 colonnes, affiches arrondies sans titre, menu en pilule verticale à gauche */
-body.tv #grid{padding:210px 117px 120px 196px;border-radius:0;margin-top:0;background:linear-gradient(180deg,#2e8682 0,#1a5156 38%,#06161b 75%,#01080c 100%)}
+body.tv #grid{padding:210px 117px 120px 196px;border-radius:0;margin-top:0;background:linear-gradient(180deg,color-mix(in oklab,var(--c) 55%,#6f003f) 0,color-mix(in oklab,var(--c2) 50%,#2a0718) 38%,#0e0309 75%,#050104 100%)}
 body.tv #tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:83px 22px}
-body.tv .tile .ph{border-radius:19px;background:#2c3a40}
+body.tv .tile .ph{border-radius:19px;background:#2e1222}
 body.tv .tile b,body.tv .tile small{display:none}
-body.tv.scrolled #burger{top:90px;left:58px;width:59px;height:59px;background:rgba(18,72,75,.95)}
-body.tv.scrolled #nav{top:320px;left:50px;width:74px;padding:22px 0;gap:22px;border-radius:999px;align-items:center;background:linear-gradient(180deg,#3a9590,#2b5c66 45%,#14484b);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+body.tv.scrolled #burger{top:90px;left:58px;width:59px;height:59px;background:rgba(111,0,63,.95)}
+body.tv.scrolled #nav{top:320px;left:50px;width:74px;padding:22px 0;gap:22px;border-radius:999px;align-items:center;background:linear-gradient(180deg,#a3185f,#6f003f 50%,#4a0030);box-shadow:0 14px 30px rgba(0,0,0,.35)}
 body.tv.scrolled #nav>button{width:54px;min-height:54px;padding:0;justify-content:center;border-radius:50%}
 body.tv.scrolled #nav .nl,body.tv.scrolled #nav .chev{display:none}
 body.tv.scrolled #nav .ic{display:block;width:24px;height:24px}
 body.tv.scrolled .menu{left:150px;top:320px}
+
+/* TV : rendu allégé pour la Fire Stick (pas de flou, pas d'ombres floues, animations courtes) */
+body.tv *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.tv #fx{display:none}
+body.tv .card::after{display:none}
+body.tv .tile{transition:opacity .25s ease}
+body.tv .tile .ph{box-shadow:none;transition:transform .12s ease-out}
+body.tv :focus{outline:4px solid var(--gold);outline-offset:4px;box-shadow:none}
+body.tv .tile:focus .ph{outline:5px solid var(--gold);outline-offset:3px;box-shadow:none;transform:scale(1.05)}
+body.tv.tv-car .card.sel{box-shadow:0 0 0 5px var(--gold)}
+body.tv .ftx>*{transition-duration:.18s,.22s!important;transition-delay:0s!important}
+body.tv #demo{font-size:18px;padding:12px 22px;min-height:50px;background:linear-gradient(90deg,#8a0a4f,#5a0034);border:2px solid var(--gold);font-weight:800}
+body.tv .fsyn{-webkit-line-clamp:unset}
+/* recherche TV : champ en haut, résultats dessous, le clavier de la télé reste en bas sans rien cacher */
+body.tv.tv-search #nav{top:40px!important;left:0!important;right:0!important;margin:0 auto!important;width:1000px!important;transform:none!important;animation:none!important;flex-direction:row!important;padding:8px 10px!important;border-radius:999px!important;gap:6px!important}
+body.tv.tv-search #nav>button[data-m]{display:none}
+body.tv.tv-search #nav.searching #q{position:static!important;box-shadow:none;width:900px;flex:1 1 auto;height:66px;font-size:30px;padding:0 26px;opacity:1}
+body.tv.tv-search #grid{padding-top:170px}
+body.tv.tv-search .menu{display:none}
 </style>
 </head>
 <body>
@@ -582,6 +601,14 @@ body.saver #grid,body.ambient #grid{visibility:hidden}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('bs_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bs_'+k,JSON.stringify(v))}catch(e){}}};
+/* Mode télévision (Fire TV, Android TV, ou ?tv=1 pour tester) */
+const TVM=(()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.has('tv'))store.set('tv',q.get('tv')!=='0');
+  const s=store.get('tv',null);if(s!==null)return !!s;
+  return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
+})();
+if(TVM)document.body.classList.add('tv');
 const fmt=min=>{min=Math.round(min||0);return Math.floor(min/60)+'h'+String(min%60).padStart(2,'0')};
 
 /* ---------- Démo : films fictifs ---------- */
@@ -994,7 +1021,7 @@ function report(state){
   fetch(purl(`/:/timeline?ratingKey=${it.key}&key=${encodeURIComponent('/library/metadata/'+it.key)}&state=${state}&time=${t}&duration=${it.dms}`),{headers:{Accept:'application/json'}}).catch(()=>{});
 }
 function closePlayer(){
-  document.body.classList.remove('pl-open');$('#themeC').content='#06181a';
+  document.body.classList.remove('pl-open');$('#themeC').content='#14030c';
   if($('#player').classList.contains('land')||$('#pLand').getAttribute('aria-pressed')==='true')setLand(false);
   if(!$('#player').classList.contains('open'))return;
   report('stopped');clearInterval(P.timer);
@@ -1136,7 +1163,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Particules ---------- */
-const FX={col:'#7ff0e4',vx:0,push(d){this.vx+=-Math.sign(d)*Math.min(3,Math.abs(d))*2.2}};
+const FX={col:'#f3b36c',vx:0,push(d){this.vx+=-Math.sign(d)*Math.min(3,Math.abs(d))*2.2}};
 {
   const cv=$('#fx'),g=cv.getContext('2d'),P=[],calm=matchMedia('(prefers-reduced-motion: reduce)');
   let w=0,h=0,dpr=1;
@@ -1146,7 +1173,7 @@ const FX={col:'#7ff0e4',vx:0,push(d){this.vx+=-Math.sign(d)*Math.min(3,Math.abs(
   new ResizeObserver(size).observe(cv);size();
   for(let i=0;i<N();i++)P.push(spawn({},true));
   let last=performance.now();
-  const tick=t=>{
+  const tick=t=>{if(TVM){g.clearRect(0,0,w,h);return}
     if(t-last<31){requestAnimationFrame(tick);return}
     const dt=Math.min(4,(t-last)/16.7);last=t;
     if(!document.hidden&&!calm.matches&&!document.body.classList.contains('ambient')){
@@ -1499,8 +1526,15 @@ $('#m-filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('g
 $('#m-sort').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s){S.sort=b.dataset.s;apply()}};
 document.querySelectorAll('#nav>button[data-m]').forEach(b=>b.onclick=()=>{const m=$('#m-'+b.dataset.m),o=!m.classList.contains('open');closeMenus();m.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
 function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open'));document.querySelectorAll('#nav>button[data-m]').forEach(b=>b.setAttribute('aria-expanded','false'))}
-$('#sbtn').onclick=()=>{const n=$('#nav'),on=!n.classList.contains('searching');n.classList.toggle('searching',on);closeMenus();if(on)$('#q').focus();else{$('#q').value='';S.q='';apply()}};
-$('#q').oninput=e=>{S.q=e.target.value;apply();if(S.q&&inHero())snapTo(G())};
+function gTitle(){$('#gridHead h2').textContent=S.q?`Recherche : « ${S.q} »`:'Tous les films'}
+function closeSearch(clear){const n=$('#nav');n.classList.remove('searching');document.body.classList.remove('tv-search');
+  if(clear){$('#q').value='';S.q='';apply()}gTitle();if(document.activeElement===$('#q'))$('#q').blur();if(clear&&TVM)$('#sbtn').focus()}
+$('#sbtn').onclick=()=>{const n=$('#nav'),on=!n.classList.contains('searching');closeMenus();
+  if(on){n.classList.add('searching');if(TVM){document.body.classList.add('tv-search');if(inHero())snapTo(G())}setTimeout(()=>$('#q').focus(),TVM?380:0)}
+  else closeSearch(true)};
+$('#q').oninput=e=>{S.q=e.target.value;apply();gTitle();if(S.q&&inHero())snapTo(G())};
+$('#q').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('#q')&&!document.activeElement?.closest('#sbtn'))closeSearch(false)},120);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=$('#tiles .tile');if(TVM&&t){t.focus();window.scrollTo({top:$('#grid').offsetTop,behavior:'smooth'})}else $('#q').blur()}});
 stage.addEventListener('pointerdown',closeMenus);
 
 /* ---------- Tiroir ---------- */
@@ -1529,14 +1563,8 @@ document.fonts?.ready.then(layout);
 /* ==================== Mode télévision (Fire TV, Android TV, ou ?tv=1 pour tester) ====================
    Navigation à la télécommande : flèches, OK, Retour, touches lecture/avance/retour.
    Le style reste volontairement sobre (contour de sélection) : le design TV viendra par-dessus. */
-const TVM=(()=>{
-  const q=new URLSearchParams(location.search);
-  if(q.has('tv'))store.set('tv',q.get('tv')!=='0');
-  const s=store.get('tv',null);if(s!==null)return !!s;
-  return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
-})();
+
 if(TVM){
-  document.body.classList.add('tv');
   /* Les Fire TV annoncent un écran de 960×540 : on dessine la page en 1920×1080 puis on la réduit */
   const vp=document.querySelector('meta[name=viewport]');
   if(vp&&innerWidth<1600)vp.setAttribute('content','width=1920');
@@ -1591,6 +1619,7 @@ if(TVM){
     if(isOpen('#audPop')){audClose();$('#fAud').focus();return true}
     if($('#player').classList.contains('open')){closePlayer();restore(350);return true}
     if(document.body.classList.contains('ambient')){exitAmbient();return true}
+    if($('#nav').classList.contains('searching')){closeSearch(true);return true}
     if(document.querySelector('.menu.open')){const ob=document.querySelector('#nav>button[aria-expanded="true"]');closeMenus();ob?focus(ob):restore(50);return true}
     if(isOpen('#drawer')||isOpen('#sheet')){closeAll();restore(200);return true}
     if(F.open){closeFiche();restore(480);return true}
@@ -1610,8 +1639,25 @@ if(TVM){
     else if(k==='MediaStop'){closePlayer()}
     wake();
   }
+  let lastMove=0;
+  const isOK=e=>e.key==='Enter'||e.key==='Select'||e.key==='Accept'||e.keyCode===23||e.keyCode===13;
+  /* grille : déplacement par position (rapide, même en gardant la flèche appuyée) */
+  function gridMove(a,k,e){
+    const ts=[...document.querySelectorAll('#tiles .tile')].filter(t=>t.offsetParent!==null);
+    const i=ts.indexOf(a);if(i<0)return false;
+    const top0=ts[0].offsetTop;let cols=ts.findIndex(t=>t.offsetTop!==top0);if(cols<1)cols=ts.length;
+    let j=i;
+    if(k==='ArrowRight'){if(i%cols===cols-1||i===ts.length-1)return true;j=i+1}
+    else if(k==='ArrowLeft'){if(i%cols===0){const t=pick(a.getBoundingClientRect(),k,cands(document.body).filter(x=>!x.closest('#tiles')));if(t)focus(t);return true}j=i-1}
+    else if(k==='ArrowDown'){if(i+cols>=ts.length){if(Math.floor(i/cols)<Math.floor((ts.length-1)/cols))j=ts.length-1;else return true}else j=i+cols}
+    else if(k==='ArrowUp'){if(i<cols){snapTo(0);setTimeout(carMode,500);return true}j=i-cols}
+    const t=ts[j];t.focus({preventScroll:true});lastGood=t;document.body.classList.remove('tv-car');
+    if(t.offsetTop!==a.offsetTop){const r=t.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-(innerHeight-r.height)/2+40,behavior:e.repeat?'auto':'smooth'})}
+    return true;
+  }
   function tvKey(e){
-    const k=e.key;
+    const k=isOK(e)?'Enter':e.key;
+    if(e.repeat&&/^Arrow/.test(k)){const n=performance.now();if(n-lastMove<85){e.preventDefault&&e.preventDefault();e.stopImmediatePropagation&&e.stopImmediatePropagation();return}lastMove=n}
     if(k==='Escape'||k==='GoBack'||k==='BrowserBack'||(k==='Backspace'&&!/INPUT|TEXTAREA/.test(e.target.tagName))){
       if(window.bsBack()){e.preventDefault();e.stopImmediatePropagation()}return;
     }
@@ -1632,22 +1678,21 @@ if(TVM){
         if(t)focus(t);else if(k==='ArrowDown'){snapTo(G());setTimeout(()=>focus($('#tiles .tile')),520)}}
       return;
     }
-    if(k==='Enter')return;                                              // OK = clic natif sur l'élément sélectionné
+    if(k==='Enter'){                                                     // OK : clic sur l'élément sélectionné
+      if(a&&a!==document.body&&!/INPUT|TEXTAREA|SELECT/.test(a.tagName)){e.preventDefault();e.stopImmediatePropagation();a.click()}
+      return;
+    }
     e.preventDefault();e.stopImmediatePropagation();
     const list=cands(r);
     if(!a||a===document.body||!r.contains(a)){focus(list[0]);return}
     const ar=a.getBoundingClientRect();
     if(r===document.body){
-      if(a.closest('#tiles')){
-        const t=pick(ar,k,list.filter(x=>x.closest('#tiles')));
-        if(t){focus(t);return}
-        if(k==='ArrowUp'){snapTo(0);setTimeout(carMode,500);return}
-        if(k==='ArrowLeft'){focus(pick(ar,k,list));return}
-        return;
-      }
+      if(a.closest('#tiles')){gridMove(a,k,e);return}
+      if(a.id==='q'&&k==='ArrowDown'){const t=$('#tiles .tile');if(t){focus(t);window.scrollTo({top:0+$('#grid').offsetTop,behavior:'smooth'})}return}
       if(inHero()){
         if(k==='ArrowUp'&&!inTop(a)){const t=pick(ar,k,list.filter(x=>!inTop(x)));if(t)focus(t);else carMode();return}
         if(k==='ArrowDown'&&inTop(a)){carMode();return}
+        if(inTop(a)&&(k==='ArrowLeft'||k==='ArrowRight')){const t=pick(ar,k,list.filter(inTop));if(t)focus(t);return}
         const t=pick(ar,k,list.filter(x=>!x.closest('#tiles')));
         if(t){focus(t);return}
         if(k==='ArrowDown'){snapTo(G());setTimeout(()=>focus($('#tiles .tile')),520)}
@@ -1661,7 +1706,7 @@ if(TVM){
   /* Quand une couche s'ouvre, la sélection va sur son premier bouton */
   const firstIn=(el,sel)=>setTimeout(()=>{const t=sel&&el.querySelector(sel);focus(t&&shown(t)?t:cands(el)[0])},480);
   new MutationObserver(()=>{if(F.open&&fiche.classList.contains('show')&&!fiche.contains(document.activeElement))firstIn(fiche,'#fPlay')}).observe(fiche,{attributes:true,attributeFilter:['class']});
-  ['#drawer','#sheet'].forEach(s=>{const el=$(s);el&&new MutationObserver(()=>{if(el.classList.contains('open'))firstIn(el)}).observe(el,{attributes:true,attributeFilter:['class']})});
+  ['#drawer','#sheet'].forEach(s=>{const el=$(s);el&&new MutationObserver(()=>{if(el.classList.contains('open'))firstIn(el,s==='#drawer'&&S.src!=='plex'?'#plexLogin':null)}).observe(el,{attributes:true,attributeFilter:['class']})});
   document.querySelectorAll('.menu').forEach(m=>new MutationObserver(()=>{if(m.classList.contains('open'))setTimeout(()=>focus(cands(m)[0]),60)}).observe(m,{attributes:true,attributeFilter:['class']}));
   carMode();
 
@@ -1693,6 +1738,8 @@ if(TVM){
   }
   $('#tvlX').onclick=tvLinkClose;
   $('#plexLogin').onclick=plexLink;
+  $('#demo').onclick=()=>{if(S.src==='plex')openDrawer();else plexLink()};
+  const tvDemo=()=>{if(S.src!=='plex')$('#demo').textContent='Se connecter à Plex'};tvDemo();setInterval(tvDemo,1500);
   const note=$('#plexLogin').nextElementSibling;if(note&&note.classList.contains('note'))note.textContent='Un code s\'affiche : valide-le sur plex.tv/link depuis ton téléphone. Ton serveur est ensuite trouvé tout seul.';
 }
 }

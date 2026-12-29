@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06181a" id="themeC">
+<meta name="theme-color" content="#14030c" id="themeC">
 <title>NEGFLIX</title>
 <meta name="claude:search" content="Interface de streaming de films façon Plex, avec un carrousel d'affiches où l'affiche sélectionnée est agrandie et les bords floutés. On filtre, trie et recherche les films, puis on voit le titre, la durée, le classement d'âge, le résumé, la qualité, la langue et le casting. Fond bleu-vert avec vagues sombres. Fonctionne en mode démo ou connecté à un serveur Plex via son API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,20 +33,23 @@
 @property --c2 { syntax:"<color>";inherits:true;initial-value:#123c3d }
 :root {
   color-scheme: dark;
-  --c:#2f8783;
-  --c2:#123c3d;
+  --brand:#6f003f;
+  --brand2:#4a0030;
+  --gold:#e0903f;
+  --c:#7a1048;
+  --c2:#2a0718;
   transition: --c .6s ease, --c2 .6s ease;
   --teal:var(--c);
-  --teal2:color-mix(in oklab,var(--c) 55%,var(--c2));
+  --teal2:color-mix(in oklab,#5c0636 78%,var(--c2));
   --deep:color-mix(in oklab,var(--c2) 72%,black);
   --night:color-mix(in oklab,var(--c2) 30%,#020606);
-  --ui:color-mix(in oklab,var(--c) 62%,var(--c2));
-  --ui2:color-mix(in oklab,var(--c2) 82%,white);
-  --panel:color-mix(in oklab,var(--c2) 60%,#030a0b);
-  --hi:color-mix(in oklab,var(--c) 75%,white);
+  --ui:color-mix(in oklab,#7a0c48 74%,var(--c));
+  --ui2:color-mix(in oklab,#3a0d26 78%,var(--c2));
+  --panel:color-mix(in oklab,#24061a 82%,var(--c2));
+  --hi:color-mix(in oklab,#a3185f 80%,var(--c));
   --ink:#eaf7f5;
-  --soft:color-mix(in oklab,var(--c) 40%,white);
-  --acc:color-mix(in oklab,var(--c) 45%,white);
+  --soft:color-mix(in oklab,#e0903f 55%,white);
+  --acc:#f0a654;
   --bt:8vh;
   --bt:8dvh;
   --bh:66vh;
@@ -62,7 +65,7 @@ html {
 }
 body {
   margin: 0;
-  background: #06181a;
+  background: #14030c;
   color: var(--ink);
   font:
     16px/1.45 "Nunito Sans",
@@ -177,7 +180,7 @@ body.tv #next {
   text-align: center;
   padding: 48px 64px;
   border-radius: 28px;
-  background: #0d2427;
+  background: #2a0718;
   max-width: 760px;
 }
 .tvl h2 {
@@ -218,11 +221,11 @@ body.tv #next {
   display: grid;
   place-items: center;
   background:
-    linear-gradient(
-      180deg,
-      #2e8682,
-      #0b3337 55%,
-      #01080c);
+    radial-gradient(
+      80% 70% at 50% 40%,
+      #3d0a26,
+      #14030c 70%,
+      #060105);
   pointer-events: none;
   opacity: 1;
   transition: opacity .6s ease;
@@ -266,7 +269,7 @@ body.tv #next {
   gap: 4px;
   padding: 8px;
   border-radius: 18px;
-  background: #0e3539;
+  background: #2a0718;
   box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
   min-width: 220px;
 }
@@ -298,9 +301,9 @@ body.tv #fiche .fbg {
   background:
     linear-gradient(
       180deg,
-      color-mix(in oklab, var(--fc,#2e8682) 70%, #2e8682) 0%,
-      color-mix(in oklab, var(--fc,#2e8682) 35%, #06161a) 52%,
-      #01080c 100%);
+      color-mix(in oklab, var(--fc,#7a1048) 80%, #6f003f) 0%,
+      color-mix(in oklab, var(--fc,#7a1048) 32%, #16030d) 52%,
+      #050104 100%);
 }
 body.tv .fin {
   grid-template-columns: minmax(0, 1fr) 470px;
@@ -326,13 +329,13 @@ body.tv .fdur {
   font-family: Archivo;
   font-weight: 800;
   font-size: 30px;
-  color: #a6efe6;
+  color: #f3b36c;
 }
 body.tv .fage {
   font-size: 18px;
   padding: 4px 9px;
   border-radius: 10px;
-  background: rgba(31, 96, 98, .85);
+  background: rgba(111, 0, 63, .9);
 }
 body.tv .fyr {
   display: none;
@@ -348,7 +351,7 @@ body.tv .fsyn .pill,
 body.tv .fcast .pill {
   font-size: 12px !important;
   padding: 6px 11px !important;
-  background: rgba(14, 58, 62, .9);
+  background: rgba(74, 0, 48, .92);
   vertical-align: middle;
 }
 body.tv .frow {
@@ -362,7 +365,7 @@ body.tv .tvp {
   min-height: 56px;
   padding: 0 24px;
   border-radius: 999px;
-  background: rgba(18, 72, 75, .92);
+  background: rgba(111, 0, 63, .88);
   box-shadow: none;
   font-family: Archivo;
   text-transform: none;
@@ -376,7 +379,7 @@ body.tv .tvp {
 body.tv .fbtn.sec {
   font-size: 16px;
   font-weight: 500;
-  background: rgba(18, 72, 75, .72);
+  background: rgba(111, 0, 63, .62);
 }
 body.tv .tvres {
   font-weight: 800;
@@ -401,7 +404,7 @@ body.tv .frow .rb {
   width: 48px;
   height: 48px;
   flex: none;
-  background: rgba(18, 72, 75, .92);
+  background: rgba(111, 0, 63, .88);
   box-shadow: none;
 }
 body.tv #fList {
@@ -425,8 +428,8 @@ body.tv .fcast .av {
   background:
     linear-gradient(
       180deg,
-      #2e8682,
-      #02151a);
+      #8a0a4f,
+      #1f0412);
   box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
 }
 body.tv .fpw {
@@ -437,7 +440,7 @@ body.tv .dvd {
   aspect-ratio: 2/3;
   border-radius: 27px;
   overflow: hidden;
-  background: #2c3a40;
+  background: #2e1222;
   box-shadow: 0 30px 70px rgba(0, 0, 0, .55);
 }
 body.tv .dvd .art {
@@ -466,10 +469,10 @@ body.tv #grid {
   background:
     linear-gradient(
       180deg,
-      #2e8682 0,
-      #1a5156 38%,
-      #06161b 75%,
-      #01080c 100%);
+      color-mix(in oklab, var(--c) 55%, #6f003f) 0,
+      color-mix(in oklab, var(--c2) 50%, #2a0718) 38%,
+      #0e0309 75%,
+      #050104 100%);
 }
 body.tv #tiles {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -477,7 +480,7 @@ body.tv #tiles {
 }
 body.tv .tile .ph {
   border-radius: 19px;
-  background: #2c3a40;
+  background: #2e1222;
 }
 body.tv .tile b,
 body.tv .tile small {
@@ -488,7 +491,7 @@ body.tv.scrolled #burger {
   left: 58px;
   width: 59px;
   height: 59px;
-  background: rgba(18, 72, 75, .95);
+  background: rgba(111, 0, 63, .95);
 }
 body.tv.scrolled #nav {
   top: 320px;
@@ -501,9 +504,9 @@ body.tv.scrolled #nav {
   background:
     linear-gradient(
       180deg,
-      #3a9590,
-      #2b5c66 45%,
-      #14484b);
+      #a3185f,
+      #6f003f 50%,
+      #4a0030);
   box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
 }
 body.tv.scrolled #nav > button {
@@ -525,6 +528,88 @@ body.tv.scrolled #nav .ic {
 body.tv.scrolled .menu {
   left: 150px;
   top: 320px;
+}
+body.tv * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.tv #fx {
+  display: none;
+}
+body.tv .card::after {
+  display: none;
+}
+body.tv .tile {
+  transition: opacity .25s ease;
+}
+body.tv .tile .ph {
+  box-shadow: none;
+  transition: transform .12s ease-out;
+}
+body.tv :focus {
+  outline: 4px solid var(--gold);
+  outline-offset: 4px;
+  box-shadow: none;
+}
+body.tv .tile:focus .ph {
+  outline: 5px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: none;
+  transform: scale(1.05);
+}
+body.tv.tv-car .card.sel {
+  box-shadow: 0 0 0 5px var(--gold);
+}
+body.tv .ftx > * {
+  transition-duration: .18s, .22s !important;
+  transition-delay: 0s !important;
+}
+body.tv #demo {
+  font-size: 18px;
+  padding: 12px 22px;
+  min-height: 50px;
+  background:
+    linear-gradient(
+      90deg,
+      #8a0a4f,
+      #5a0034);
+  border: 2px solid var(--gold);
+  font-weight: 800;
+}
+body.tv .fsyn {
+  -webkit-line-clamp: unset;
+}
+body.tv.tv-search #nav {
+  top: 40px !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  width: 1000px !important;
+  transform: none !important;
+  animation: none !important;
+  flex-direction: row !important;
+  padding: 8px 10px !important;
+  border-radius: 999px !important;
+  gap: 6px !important;
+}
+body.tv.tv-search #nav > button[data-m] {
+  display: none;
+}
+body.tv.tv-search #nav.searching #q {
+  position: static !important;
+  box-shadow: none;
+  width: 900px;
+  flex: 1 1 auto;
+  height: 66px;
+  font-size: 30px;
+  padding: 0 26px;
+  opacity: 1;
+}
+body.tv.tv-search #grid {
+  padding-top: 170px;
+}
+body.tv.tv-search .menu {
+  display: none;
 }
 
 @supports not (aspect-ratio:1){
@@ -3314,7 +3399,7 @@ body.ambient #grid {
   }, closePlayer2 = function() {
     var _a2, _b;
     document.body.classList.remove("pl-open");
-    $("#themeC").content = "#06181a";
+    $("#themeC").content = "#14030c";
     if ($("#player").classList.contains("land") || $("#pLand").getAttribute("aria-pressed") === "true") setLand2(false);
     if (!$("#player").classList.contains("open")) return;
     report2("stopped");
@@ -3843,6 +3928,20 @@ body.ambient #grid {
   }, closeMenus2 = function() {
     document.querySelectorAll(".menu").forEach((m) => m.classList.remove("open"));
     document.querySelectorAll("#nav>button[data-m]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }, gTitle2 = function() {
+    $("#gridHead h2").textContent = S.q ? "Recherche : « ".concat(S.q, " »") : "Tous les films";
+  }, closeSearch2 = function(clear) {
+    const n = $("#nav");
+    n.classList.remove("searching");
+    document.body.classList.remove("tv-search");
+    if (clear) {
+      $("#q").value = "";
+      S.q = "";
+      apply2();
+    }
+    gTitle2();
+    if (document.activeElement === $("#q")) $("#q").blur();
+    if (clear && TVM) $("#sbtn").focus();
   }, openDrawer2 = function() {
     $("#drawer").classList.add("open");
     $("#scrim").classList.add("on");
@@ -3867,7 +3966,7 @@ body.ambient #grid {
     clearTimeout(tt);
     tt = setTimeout(() => t.classList.remove("on"), 2200);
   };
-  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, setFT = setFT2, audList = audList2, fillTvBits = fillTvBits2, audClose = audClose2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
+  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, setFT = setFT2, audList = audList2, fillTvBits = fillTvBits2, audClose = audClose2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, gTitle = gTitle2, closeSearch = closeSearch2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const store = { get(k, d) {
@@ -3883,6 +3982,14 @@ body.ambient #grid {
     } catch (e) {
     }
   } };
+  const TVM = (() => {
+    const q = new URLSearchParams(location.search);
+    if (q.has("tv")) store.set("tv", q.get("tv") !== "0");
+    const s = store.get("tv", null);
+    if (s !== null) return !!s;
+    return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
+  })();
+  if (TVM) document.body.classList.add("tv");
   const fmt = (min) => {
     min = Math.round(min || 0);
     return Math.floor(min / 60) + "h" + String(min % 60).padStart(2, "0");
@@ -4524,7 +4631,7 @@ body.ambient #grid {
     else if (e.key === "ArrowLeft") go2(-1);
     else if (e.key === "Enter" && e.target === document.body) openPlay2();
   });
-  const FX = { col: "#7ff0e4", vx: 0, push(d) {
+  const FX = { col: "#f3b36c", vx: 0, push(d) {
     this.vx += -Math.sign(d) * Math.min(3, Math.abs(d)) * 2.2;
   } };
   {
@@ -4555,6 +4662,10 @@ body.ambient #grid {
     for (let i = 0; i < N(); i++) P2.push(spawn({}, true));
     let last = performance.now();
     const tick = (t) => {
+      if (TVM) {
+        g.clearRect(0, 0, w, h);
+        return;
+      }
       if (t - last < 31) {
         requestAnimationFrame(tick);
         return;
@@ -4999,20 +5110,36 @@ body.ambient #grid {
   });
   $("#sbtn").onclick = () => {
     const n = $("#nav"), on = !n.classList.contains("searching");
-    n.classList.toggle("searching", on);
     closeMenus2();
-    if (on) $("#q").focus();
-    else {
-      $("#q").value = "";
-      S.q = "";
-      apply2();
-    }
+    if (on) {
+      n.classList.add("searching");
+      if (TVM) {
+        document.body.classList.add("tv-search");
+        if (inHero()) snapTo2(G());
+      }
+      setTimeout(() => $("#q").focus(), TVM ? 380 : 0);
+    } else closeSearch2(true);
   };
   $("#q").oninput = (e) => {
     S.q = e.target.value;
     apply2();
+    gTitle2();
     if (S.q && inHero()) snapTo2(G());
   };
+  $("#q").onblur = () => setTimeout(() => {
+    var _a2;
+    if (document.activeElement !== $("#q") && !((_a2 = document.activeElement) == null ? void 0 : _a2.closest("#sbtn"))) closeSearch2(false);
+  }, 120);
+  $("#q").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const t = $("#tiles .tile");
+      if (TVM && t) {
+        t.focus();
+        window.scrollTo({ top: $("#grid").offsetTop, behavior: "smooth" });
+      } else $("#q").blur();
+    }
+  });
   stage.addEventListener("pointerdown", closeMenus2);
   $("#burger").onclick = openDrawer2;
   $("#demo").onclick = openDrawer2;
@@ -5075,13 +5202,6 @@ body.ambient #grid {
       setTimeout(() => sp.remove(), 700);
     }, tvApp ? 1700 : 1200);
   })();
-  const TVM = (() => {
-    const q = new URLSearchParams(location.search);
-    if (q.has("tv")) store.set("tv", q.get("tv") !== "0");
-    const s = store.get("tv", null);
-    if (s !== null) return !!s;
-    return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV|NegflixTV/i.test(navigator.userAgent);
-  })();
   if (TVM) {
     let root2 = function() {
       if (isOpen("#tvLink")) return $("#tvLink");
@@ -5134,8 +5254,57 @@ body.ambient #grid {
         closePlayer2();
       }
       wake2();
+    }, gridMove2 = function(a, k, e) {
+      const ts = [...document.querySelectorAll("#tiles .tile")].filter((t2) => t2.offsetParent !== null);
+      const i = ts.indexOf(a);
+      if (i < 0) return false;
+      const top0 = ts[0].offsetTop;
+      let cols = ts.findIndex((t2) => t2.offsetTop !== top0);
+      if (cols < 1) cols = ts.length;
+      let j = i;
+      if (k === "ArrowRight") {
+        if (i % cols === cols - 1 || i === ts.length - 1) return true;
+        j = i + 1;
+      } else if (k === "ArrowLeft") {
+        if (i % cols === 0) {
+          const t2 = pick2(a.getBoundingClientRect(), k, cands(document.body).filter((x) => !x.closest("#tiles")));
+          if (t2) focus(t2);
+          return true;
+        }
+        j = i - 1;
+      } else if (k === "ArrowDown") {
+        if (i + cols >= ts.length) {
+          if (Math.floor(i / cols) < Math.floor((ts.length - 1) / cols)) j = ts.length - 1;
+          else return true;
+        } else j = i + cols;
+      } else if (k === "ArrowUp") {
+        if (i < cols) {
+          snapTo2(0);
+          setTimeout(carMode, 500);
+          return true;
+        }
+        j = i - cols;
+      }
+      const t = ts[j];
+      t.focus({ preventScroll: true });
+      lastGood = t;
+      document.body.classList.remove("tv-car");
+      if (t.offsetTop !== a.offsetTop) {
+        const r = t.getBoundingClientRect();
+        window.scrollTo({ top: scrollY + r.top - (innerHeight - r.height) / 2 + 40, behavior: e.repeat ? "auto" : "smooth" });
+      }
+      return true;
     }, tvKey2 = function(e) {
-      const k = e.key;
+      const k = isOK(e) ? "Enter" : e.key;
+      if (e.repeat && /^Arrow/.test(k)) {
+        const n = performance.now();
+        if (n - lastMove < 85) {
+          e.preventDefault && e.preventDefault();
+          e.stopImmediatePropagation && e.stopImmediatePropagation();
+          return;
+        }
+        lastMove = n;
+      }
       if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || k === "Backspace" && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
         if (window.bsBack()) {
           e.preventDefault();
@@ -5179,7 +5348,14 @@ body.ambient #grid {
         }
         return;
       }
-      if (k === "Enter") return;
+      if (k === "Enter") {
+        if (a && a !== document.body && !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          a.click();
+        }
+        return;
+      }
       e.preventDefault();
       e.stopImmediatePropagation();
       const list = cands(r);
@@ -5190,19 +5366,14 @@ body.ambient #grid {
       const ar = a.getBoundingClientRect();
       if (r === document.body) {
         if (a.closest("#tiles")) {
-          const t = pick2(ar, k, list.filter((x) => x.closest("#tiles")));
+          gridMove2(a, k, e);
+          return;
+        }
+        if (a.id === "q" && k === "ArrowDown") {
+          const t = $("#tiles .tile");
           if (t) {
             focus(t);
-            return;
-          }
-          if (k === "ArrowUp") {
-            snapTo2(0);
-            setTimeout(carMode, 500);
-            return;
-          }
-          if (k === "ArrowLeft") {
-            focus(pick2(ar, k, list));
-            return;
+            window.scrollTo({ top: 0 + $("#grid").offsetTop, behavior: "smooth" });
           }
           return;
         }
@@ -5215,6 +5386,11 @@ body.ambient #grid {
           }
           if (k === "ArrowDown" && inTop(a)) {
             carMode();
+            return;
+          }
+          if (inTop(a) && (k === "ArrowLeft" || k === "ArrowRight")) {
+            const t2 = pick2(ar, k, list.filter(inTop));
+            if (t2) focus(t2);
             return;
           }
           const t = pick2(ar, k, list.filter((x) => !x.closest("#tiles")));
@@ -5237,8 +5413,7 @@ body.ambient #grid {
         LK = null;
       }
     };
-    var root = root2, pick = pick2, playerKey = playerKey2, tvKey = tvKey2, tvLinkClose = tvLinkClose2;
-    document.body.classList.add("tv");
+    var root = root2, pick = pick2, playerKey = playerKey2, gridMove = gridMove2, tvKey = tvKey2, tvLinkClose = tvLinkClose2;
     const vp = document.querySelector("meta[name=viewport]");
     if (vp && innerWidth < 1600) vp.setAttribute("content", "width=1920");
     const FOC = 'button,a[href],input,select,summary,[tabindex]:not([tabindex="-1"])';
@@ -5301,6 +5476,10 @@ body.ambient #grid {
         exitAmbient2();
         return true;
       }
+      if ($("#nav").classList.contains("searching")) {
+        closeSearch2(true);
+        return true;
+      }
       if (document.querySelector(".menu.open")) {
         const ob = document.querySelector('#nav>button[aria-expanded="true"]');
         closeMenus2();
@@ -5333,6 +5512,8 @@ body.ambient #grid {
       }, stopImmediatePropagation() {
       }, target: document.body, synthetic: true });
     };
+    let lastMove = 0;
+    const isOK = (e) => e.key === "Enter" || e.key === "Select" || e.key === "Accept" || e.keyCode === 23 || e.keyCode === 13;
     addEventListener("keydown", tvKey2, true);
     const firstIn = (el, sel) => setTimeout(() => {
       const t = sel && el.querySelector(sel);
@@ -5344,7 +5525,7 @@ body.ambient #grid {
     ["#drawer", "#sheet"].forEach((s) => {
       const el = $(s);
       el && new MutationObserver(() => {
-        if (el.classList.contains("open")) firstIn(el);
+        if (el.classList.contains("open")) firstIn(el, s === "#drawer" && S.src !== "plex" ? "#plexLogin" : null);
       }).observe(el, { attributes: true, attributeFilter: ["class"] });
     });
     document.querySelectorAll(".menu").forEach((m) => new MutationObserver(() => {
@@ -5394,6 +5575,15 @@ body.ambient #grid {
     }
     $("#tvlX").onclick = tvLinkClose2;
     $("#plexLogin").onclick = plexLink;
+    $("#demo").onclick = () => {
+      if (S.src === "plex") openDrawer2();
+      else plexLink();
+    };
+    const tvDemo = () => {
+      if (S.src !== "plex") $("#demo").textContent = "Se connecter à Plex";
+    };
+    tvDemo();
+    setInterval(tvDemo, 1500);
     const note = $("#plexLogin").nextElementSibling;
     if (note && note.classList.contains("note")) note.textContent = "Un code s'affiche : valide-le sur plex.tv/link depuis ton téléphone. Ton serveur est ensuite trouvé tout seul.";
   }
