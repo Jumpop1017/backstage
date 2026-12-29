@@ -5037,6 +5037,27 @@ body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
       const c = await pget("/:/prefs");
       return (c.Setting || []).filter((x) => /bif|transcoder|hardware|thumb/i.test(x.id) && !/token|cert|path|dir/i.test(x.id)).map((x) => x.id + "=" + x.value).join("\n");
     },
+    async apercu(i) {
+      const it = S.list[i] || S.list[0];
+      await detail2(it);
+      let t = performance.now();
+      await BIF.load(it.partId);
+      const r = { title: it.title, ok: BIF.ok, ms: Math.round(performance.now() - t), mo: +(BIF.size / 1048576).toFixed(1), n: BIF.n, iv: BIF.iv, duree: Math.round(it.dms / 1e3) };
+      if (BIF.ok) {
+        const im = new Image();
+        t = performance.now();
+        im.src = BIF.at(it.dms / 2e3);
+        await im.decode();
+        r.image = im.naturalWidth + "x" + im.naturalHeight;
+        r.affichage = Math.round((performance.now() - t) * 10) / 10;
+      }
+      t = performance.now();
+      const f = await fetch(purl2(it.partKey), { headers: { Range: "bytes=5000000-9999999" } });
+      await f.arrayBuffer();
+      r.direct = f.status + " : 5 Mo en " + Math.round(performance.now() - t) + " ms";
+      BIF.clear();
+      return r;
+    },
     async film(i) {
       const it = S.list[i] || S.list[0], c = await pget("/library/metadata/" + it.key), d = c.Metadata[0].Media[0], p = d.Part[0];
       return { title: it.title, c: d.container, v: d.videoCodec, r: d.videoResolution, br: d.bitrate, idx: p.indexes || null, chap: (c.Metadata[0].Chapter || []).length, offset: it.offset, streams: (p.Stream || []).map((x) => [x.streamType, x.codec, x.languageCode, x.displayTitle, x.bitDepth || ""].join(" ")) };
