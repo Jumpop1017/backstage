@@ -758,6 +758,20 @@ async function detail1(it){
   }catch(e){it.lang='—'}
 }
 
+/* Diagnostic en lecture seule (formats des films, réponse du transcodeur) : ne renvoie jamais le jeton */
+window.negDiag={
+  async stats(){const c=await pget(`/library/sections/${S.lib.key}/all?type=1&includeMarkers=0`),n={},add=(k,v)=>{(n[k]=n[k]||{})[v]=(n[k][v]||0)+1};
+    for(const m of c.Metadata||[]){const d=m.Media?.[0]||{},p=d.Part?.[0]||{};add('container',d.container);add('video',d.videoCodec+' '+d.videoResolution+' '+(d.videoProfile||''));add('audio',d.audioCodec);add('apercu',p.indexes||p.hasThumbnail||'non');add('debit',Math.round((d.bitrate||0)/5000)*5+' Mb/s')}
+    n.total=(c.Metadata||[]).length;return n},
+  async prefs(){const c=await pget('/:/prefs');return(c.Setting||[]).filter(x=>/bif|transcoder|hardware|thumb/i.test(x.id)&&!/token|cert|path|dir/i.test(x.id)).map(x=>x.id+'='+x.value).join('\n')},
+  async film(i){const it=S.list[i]||S.list[0],c=await pget('/library/metadata/'+it.key),d=c.Metadata[0].Media[0],p=d.Part[0];
+    return{title:it.title,c:d.container,v:d.videoCodec,r:d.videoResolution,br:d.bitrate,idx:p.indexes||null,chap:(c.Metadata[0].Chapter||[]).length,offset:it.offset,streams:(p.Stream||[]).map(x=>[x.streamType,x.codec,x.languageCode,x.displayTitle,x.bitDepth||''].join(' '))}},
+  async start(i,extra){const it=S.list[i]||S.list[0],o=P.sess;P.sess='diag'+Math.random().toString(36).slice(2,8);const u=k=>hlsUrl(it,k)+(extra||''),t=performance.now(),r={};
+    try{const d=await(await fetch(u('decision'),{headers:{Accept:'application/json'}})).json();r.decision=Math.round(performance.now()-t);const m=d.MediaContainer;r.txt=[m.generalDecisionText,m.transcodeDecisionText,m.directPlayDecisionText].join(' | ');const q=m.Metadata?.[0]?.Media?.[0]?.Part?.[0];r.st=(q?.Stream||[]).map(x=>[x.streamType,x.codec,x.decision,x.location||''].join(' '));
+      const base=u('start.m3u8'),m1=await(await fetch(base)).text();r.master=m1.split('\n').filter(l=>l.startsWith('#')).join('\n').slice(0,500);const v=new URL(m1.split('\n').find(l=>l&&!l.startsWith('#')),base),m2=await(await fetch(v)).text();r.playlist=Math.round(performance.now()-t);
+      const seg=m2.split('\n').filter(l=>l&&!l.startsWith('#'));r.segs=seg.length;const b=await(await fetch(new URL(seg[0],v))).arrayBuffer();r.seg0=Math.round(performance.now()-t);r.kb=Math.round(b.byteLength/1024)}catch(e){r.err=e.message}
+    fetch(purl('/video/:/transcode/universal/stop?session='+P.sess)).catch(()=>{});P.sess=o;return r}
+};
 /* ---------- Connexion avec un compte Plex (code PIN officiel) ---------- */
 const TV='https://plex.tv/api/v2',tvq=t=>`X-Plex-Product=NEGFLIX&X-Plex-Client-Identifier=${cid}${t?'&X-Plex-Token='+encodeURIComponent(t):''}`;
 async function tv(path,method,t){const r=await fetch(`${TV}${path}${path.includes('?')?'&':'?'}${tvq(t)}`,{method:method||'GET',headers:{Accept:'application/json'}});if(!r.ok)throw new Error('plex.tv '+r.status);return r.json()}
