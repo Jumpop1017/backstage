@@ -667,6 +667,7 @@ body.tv .av {
 body.tv .fin {
   padding: 84px 150px 60px 148px;
   gap: 90px;
+  min-height: 100%;
 }
 body.tv #fT {
   margin: 0 0 34px;
@@ -853,21 +854,6 @@ body.tv #pShade {
   margin: -19px;
   background: var(--gold);
   border: 6px solid #fff;
-}
-#tvpTip {
-  position: absolute;
-  bottom: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 9px 18px;
-  border-radius: 14px;
-  background: #6f003f;
-  border: 3px solid var(--gold);
-  font: 800 32px/1.1 Archivo;
-  display: none;
-}
-#tvp.scrub #tvpTip {
-  display: block;
 }
 .tvp-tm {
   display: flex;
@@ -3426,6 +3412,397 @@ body.ambient #grid {
 </style>
 <section id="grid" aria-label="Tous les films"><div id="gridHead"><h2 class="wide" style="font-size:clamp(22px,2.4vw,32px)">Tous les films</h2><span id="gCount"></span></div><div id="tiles"></div><p id="gEmpty">Aucun film ne correspond à ta recherche.</p></section>
 
+<style>:root {
+  --gl:linear-gradient(
+      160deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.09) 42%,rgba(255,255,255,.05) 100%),rgba(122,16,72,.3);
+  --gl2:linear-gradient(
+      160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.03) 100%),rgba(38,6,24,.62);
+  --ge:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.38);
+}
+:is(#nav, #burger, #demo, #toGrid, #fX, .arrow, .rb, .pill, .fbtn, .btn, .tvp, #tech, .ftech, #age, .fage, #ptop button, #pQ, .pc, .chips button, .tvp-row button, #ambX, #zz) {
+  background: var(--gl) !important;
+  box-shadow: var(--ge), 0 8px 24px rgba(0, 0, 0, .22);
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  color: #fff;
+}
+:is(.menu, #drawer, #audPop, .tvl, #tvpPan, #zz) {
+  background: var(--gl2) !important;
+  box-shadow: var(--ge), 0 30px 70px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  color: #fff;
+}
+:is(.chips button, #zz)[aria-pressed=true],
+:is(.rb, #zz)[aria-pressed=true] {
+  background:
+    linear-gradient(
+      160deg,
+      #f3b36c,
+      #e0903f) !important;
+  color: #2a0718;
+}
+:is(#plexLogin, .fbtn:not(.sec), #zz) {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, .3),
+      rgba(255, 255, 255, .04) 60%),
+    rgba(163, 24, 95, .62) !important;
+}
+#nav > button:hover,
+#nav > button[aria-expanded=true] {
+  background: rgba(255, 255, 255, .14);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :is(.menu, #drawer, #audPop, #zz) {
+    background: #2a0718 !important;
+  }
+}
+#pTip {
+  padding: 6px;
+  text-align: center;
+}
+#pTip img {
+  display: none;
+  width: 200px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+}
+#pTip.im img {
+  display: block;
+}
+html.tvr {
+  overflow: hidden;
+  scrollbar-gutter: auto !important;
+}
+body.tv {
+  overflow: hidden;
+  background: #14030c;
+}
+body.tv :is(#nav, #burger, #demo, #toGrid, #fX, .rb, .pill, .fbtn, .btn, .tvp, #tech, .chips button, .tvp-row button, #zz) {
+  box-shadow: var(--ge);
+}
+body.tv :is(.menu, #drawer, .tvl, #audPop, #tvpPan, #zz) {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, .14),
+      rgba(255, 255, 255, .03) 45%),
+    rgba(34, 6, 22, .93) !important;
+  box-shadow: var(--ge);
+}
+body.tv :is(#nav button, #burger, #demo, #toGrid, #fX, .rb, .pill, .fbtn, .btn, .tvp, .chips button, .tvp-row button, #tvpPan .ls button, #audPop button, #drawer button, #zz):focus {
+  background:
+    linear-gradient(
+      160deg,
+      #ffd29b,
+      #e0903f 70%) !important;
+  color: #2a0718 !important;
+  outline: 3px solid rgba(255, 255, 255, .9);
+  outline-offset: 3px;
+}
+#tvbg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+body.tv .bgc,
+body.tv #bgx,
+body.tv #shade,
+body.tv #fx,
+body.tv .edge,
+body.tv #grid,
+body.tv .fbg,
+body.tv #wtop,
+body.tv #wbot,
+body.tv #fiche::before,
+body.tv #fiche::after {
+  display: none !important;
+}
+body.tv #app {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  background: none;
+}
+body.tv #stage {
+  translate: none;
+  scale: none;
+  opacity: 1;
+}
+body.tv .card {
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform .26s cubic-bezier(.22, .8, .3, 1);
+  backface-visibility: hidden;
+}
+body.tv .card .dim {
+  transition: none;
+}
+body.tv.tv-car .card.sel {
+  box-shadow: none;
+  outline: 5px solid var(--gold);
+  outline-offset: 0;
+}
+body.tv-grid #app,
+body.tv-f #app,
+body.tv-f #tvg,
+body.tv-f #nav,
+body.tv-f #burger,
+body.tv-f #demo,
+body.tv-grid #demo {
+  visibility: hidden;
+}
+body.tv.pl-open :is(#tvbg, #app, #tvg, #fiche, #nav, #burger, #demo, #zz) {
+  visibility: hidden;
+}
+#tvg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  overflow: hidden;
+  visibility: hidden;
+}
+body.tv-grid:not(.tv-f) #tvg {
+  visibility: visible;
+}
+#tvg .strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  will-change: transform;
+  transition: transform .22s cubic-bezier(.22, .8, .3, 1);
+}
+#tvgT {
+  position: absolute;
+  left: 196px;
+  top: -66px;
+  margin: 0;
+  font-size: 34px;
+  white-space: nowrap;
+}
+#tvgT span {
+  font: 700 19px "Nunito Sans";
+  text-transform: none;
+  color: #f3b36c;
+  margin-left: 16px;
+}
+#tvg .tr {
+  position: absolute;
+  left: 196px;
+  top: 0;
+  display: flex;
+  gap: 22px;
+}
+#tvg .tt {
+  width: 249px;
+  flex: none;
+}
+#tvg .ph {
+  position: relative;
+  height: 374px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .08);
+}
+#tvg .ph img,
+#tvg .ph svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#tvg .ph .pg {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .45);
+  overflow: hidden;
+}
+#tvg .ph .pg i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+#tvg .tt b {
+  display: block;
+  margin-top: 14px;
+  font-size: 21px;
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tvg .tt small {
+  display: block;
+  font-size: 17px;
+  line-height: 23px;
+  font-weight: 700;
+  color: #f3b36c;
+}
+#tvgF {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 249px;
+  height: 374px;
+  border-radius: 18px;
+  will-change: transform;
+  transition: transform .16s cubic-bezier(.22, .8, .3, 1);
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .35) !important;
+}
+#tvgF:focus {
+  box-shadow: 0 0 0 6px var(--gold), 0 0 0 9px rgba(255, 255, 255, .85) !important;
+}
+#tvgN {
+  display: none;
+  position: absolute;
+  left: 196px;
+  top: 260px;
+  font-size: 26px;
+  font-weight: 700;
+}
+body.tv #fiche {
+  background: none;
+}
+body.tv .ftx > * {
+  opacity: 1;
+  translate: none;
+  transition: none !important;
+}
+body.tv .fin {
+  opacity: 0;
+  transform: translateX(26px);
+}
+body.tv #fiche.show .fin {
+  opacity: 1;
+  transform: none;
+  transition: opacity .16s linear, transform .22s cubic-bezier(.22, .8, .3, 1);
+}
+body.tv .dvd {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .25);
+  transform: none;
+  will-change: auto;
+}
+body.tv #fCast figure:focus {
+  background: rgba(255, 255, 255, .14);
+}
+body.tv .fcast .av {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25);
+}
+#tvp {
+  background: none;
+}
+#tvp::before,
+#tvp::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+}
+#tvp::before {
+  top: 0;
+  height: 230px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 1, 5, .82),
+      transparent);
+}
+#tvp::after {
+  bottom: 0;
+  height: 440px;
+  background:
+    linear-gradient(
+      0deg,
+      rgba(8, 1, 5, .94),
+      transparent);
+}
+#player.idle #tvp {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s linear, visibility 0s .2s;
+}
+#tvpKw {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 0;
+  transition: transform .1s linear;
+}
+#tvpKw #tvpK {
+  top: 0;
+  left: 0;
+}
+#tvpPv {
+  position: absolute;
+  left: 0;
+  bottom: 62px;
+  width: 400px;
+  margin-left: -200px;
+  border-radius: 20px;
+  padding: 8px;
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, .34),
+      rgba(255, 255, 255, .1) 50%),
+    rgba(60, 8, 38, .6);
+  box-shadow: var(--ge);
+  text-align: center;
+  font: 800 32px/1.35 Archivo;
+  visibility: hidden;
+  transition: transform .1s linear;
+}
+#tvpPv img {
+  display: none;
+  width: 384px;
+  height: 216px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #000;
+}
+#tvpPv.im img {
+  display: block;
+}
+#tvp.scrub #tvpPv {
+  visibility: visible;
+}
+body.nplay,
+html:has(body.nplay) {
+  background: transparent !important;
+}
+body.nplay #player {
+  background: transparent !important;
+}
+body.nplay :is(#pBlack, #vid, #tvbg, #zz) {
+  display: none !important;
+}
+</style>
 <script>var _a;
 {
   let poster2 = function(it) {
@@ -3459,9 +3836,9 @@ body.ambient #grid {
     renderGrid2();
   }, render2 = function() {
     $("#empty").style.display = S.list.length ? "none" : "block";
-    $("#info").style.visibility = S.list.length ? "visible" : "hidden";
+    $("#info").style.visibility = S.list.length ? "" : "hidden";
     const show = /* @__PURE__ */ new Set();
-    for (let o = -4; o <= 4; o++) {
+    for (let o = TVM ? -3 : -4; o <= (TVM ? 3 : 4); o++) {
       const it = S.list[S.sel + o];
       if (!it) continue;
       show.add(it.key);
@@ -3521,6 +3898,7 @@ body.ambient #grid {
     });
   }, go2 = function(d) {
     if (!S.list.length) return;
+    S.quick = TVM;
     const n = Math.max(0, Math.min(S.list.length - 1, S.sel + d));
     if (n !== S.sel) {
       FX.push(n - S.sel);
@@ -3538,6 +3916,17 @@ body.ambient #grid {
       if (!TVM) for (const [i, el] of [$("#title"), document.querySelector(".meta"), $("#syn"), $("#right")].entries()) (_a2 = el.animate) == null ? void 0 : _a2.call(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: i * 35, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
     }
     $("#title").textContent = it.title;
+    if (TVM && S.quick) {
+      $("#dur").textContent = fmt(it.min);
+      $("#age").textContent = it.age;
+      $("#yr").textContent = it.year;
+      clearTimeout(S.infT);
+      S.infT = setTimeout(() => {
+        S.quick = false;
+        showInfo2();
+      }, 170);
+      return;
+    }
     $("#dur").textContent = fmt(it.min);
     $("#age").textContent = it.age;
     $("#yr").textContent = it.year;
@@ -3554,19 +3943,26 @@ body.ambient #grid {
     if (TVM) {
       if (af === "synMore" || af === "castMore") $("#" + af).focus({ preventScroll: true });
       clearTimeout(S.infT);
-      S.infT = setTimeout(() => {
-        if (cur() === it) {
-          backdrop2(it);
-          pretone2();
-          detail2(it);
-        }
-      }, bgKey ? 200 : 0);
+      if (cur() === it) {
+        backdrop2(it);
+        clearTimeout(S.infT);
+        S.infT = setTimeout(() => {
+          if (cur() === it) {
+            detail2(it);
+            for (const o of [-4, 4, -5, 5]) {
+              const n = S.list[S.sel + o];
+              if (n && n.thumb) new Image().src = n.thumb;
+            }
+          }
+        }, 60);
+      }
       return;
     }
     backdrop2(it);
     pretone2();
     detail2(it);
   }, paint2 = function(t) {
+    if (TVM) return;
     const st = document.documentElement.style;
     st.setProperty("--c", t[0]);
     st.setProperty("--c2", t[1]);
@@ -3581,6 +3977,11 @@ body.ambient #grid {
     const [a, b] = it.cols;
     return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'.concat(a, '"/><stop offset="1" stop-color="').concat(b, '"/></linearGradient></defs><rect width="1600" height="900" fill="url(#g)"/><circle cx="1100" cy="380" r="260" fill="').concat(b, '" opacity=".7"/><circle cx="420" cy="640" r="190" fill="').concat(a, '" opacity=".6"/><rect y="640" width="1600" height="260" fill="').concat(a, '" opacity=".5"/></svg>'));
   }, backdrop2 = function(it) {
+    if (TVM) {
+      bgKey = it.key;
+      if (!TVG.on && !F.open) TVBG.set("hero", it);
+      return;
+    }
     if (bgKey === it.key) return;
     bgKey = it.key;
     const next = bgFront === "bgA" ? "bgB" : "bgA", el = $("#" + next);
@@ -3725,6 +4126,7 @@ body.ambient #grid {
       im.src = it.thumb ? src + (src.includes("?") ? "&" : "?") + "bscolor=1" : src;
     });
   }, pretone2 = function() {
+    if (TVM) return;
     for (const o of [-1, 1, 2]) S.list[S.sel + o] && tone2(S.list[S.sel + o]);
   }, sheet2 = function(it, from) {
     it = it || cur();
@@ -3754,6 +4156,16 @@ body.ambient #grid {
   }, openPlay2 = function(fromStart) {
     const it = cur();
     if (it) play(it, fromStart);
+  }, natDirect2 = function(it) {
+    if (!NAT || !it.partKey) return false;
+    const m = it.media || {}, ql = curQual2(), pick2 = store.get("qual", "auto");
+    if (pick2 !== "auto" && pick2 !== "orig") return false;
+    if (pick2 === "auto" && (P.qi != null || S.relay || S.local === false && m.br > 14e3)) return false;
+    const h = { "4k": 2160, "1080": 1080, "720": 720 }[String(it.vres || "").toLowerCase()] || 576;
+    const k = m.v === "hevc" ? it.bits > 8 ? "hevc10" : "hevc" : m.v, max = NCAP.v[k] || 0;
+    if (max < h) return false;
+    const a = (it.audios || []).find((x) => x.selected);
+    return !a || NCAP.a.includes(String(a.codec || "").replace("dca-ma", "dca"));
   }, needHls2 = function() {
     return hlsLoad || (hlsLoad = new Promise((ok, ko) => {
       const sc = document.createElement("script");
@@ -3785,6 +4197,30 @@ body.ambient #grid {
     const ql = curQual2(), local = S.local !== false && !S.relay;
     const q = new URLSearchParams({ path: "/library/metadata/" + it.key, mediaIndex: 0, partIndex: 0, protocol: "hls", fastSeek: 1, directPlay: 0, directStream: 1, directStreamAudio: 1, videoQuality: ql.id === "orig" ? 100 : 75, maxVideoBitrate: ql.br, ...ql.res ? { videoResolution: ql.res } : {}, autoAdjustQuality: 0, mediaBufferSize: 102400, subtitleSize: 100, audioBoost: 100, subtitles: "burn", copyts: 1, hasMDE: 1, location: local ? "lan" : "wan", session: P.sess, "X-Plex-Session-Identifier": P.sess, "X-Plex-Client-Identifier": cid, "X-Plex-Product": "Plex Web", "X-Plex-Platform": "Chrome", "X-Plex-Device": "Windows", "X-Plex-Token": S.cfg.token });
     return S.cfg.url.replace(/\/+$/, "") + "/video/:/transcode/universal/" + kind + "?" + q;
+  }, natTracks2 = function(it, want) {
+    const s = want ? (it.subs || []).find((x) => x.id === want) : null;
+    return { audio: Math.max(0, (it.audios || []).findIndex((x) => x.selected)), text: s && !s.ext ? (it.subs || []).filter((x) => !x.ext).indexOf(s) : -1, ext: s && s.ext ? String(s.id) : "" };
+  }, retrack2 = function() {
+    const it = P.it;
+    if (NAT && P.direct && natDirect2(it)) NAT.tracks(JSON.stringify(natTracks2(it, subWant(it))));
+    else restartAt2(posNow());
+  }, chkStart2 = function() {
+    if (P.started || !PL.classList.contains("open") || vid.paused || vid.seeking) return;
+    const t = vid.currentTime;
+    if (!(P.start > 5) || t > P.start - 30) {
+      if (t > 0 || !(P.start > 5)) {
+        P.started = true;
+        if (P.start > 5 || t > 1) report2("playing");
+      }
+      return;
+    }
+    if (t > 0.05 && P.fix < 4) {
+      P.fix++;
+      try {
+        vid.currentTime = P.start;
+      } catch (e) {
+      }
+    }
   }, keepAlive2 = function() {
     if (S.src !== "plex" || !P.it) return;
     report2(vid.paused ? "paused" : "playing");
@@ -3793,8 +4229,10 @@ body.ambient #grid {
   }, report2 = function(state) {
     const it = P.it;
     if (!it || S.src !== "plex") return;
-    const t = Math.round((vid.currentTime || 0) * 1e3);
-    if (state !== "stopped") it.offset = t;
+    chkStart2();
+    if (!P.started && state !== "stopped") return;
+    const t = Math.round((posNow() || 0) * 1e3);
+    it.offset = t;
     fetch(purl2("/:/timeline?ratingKey=".concat(it.key, "&key=").concat(encodeURIComponent("/library/metadata/" + it.key), "&state=").concat(state, "&time=").concat(t, "&duration=").concat(it.dms, "&X-Plex-Session-Identifier=").concat(P.sess)), { headers: { Accept: "application/json" } }).catch(() => {
     });
   }, closePlayer2 = function() {
@@ -3815,10 +4253,16 @@ body.ambient #grid {
       cancelAnimationFrame(P.demo);
       P.demo = null;
     }
-    vid.pause();
-    vid.removeAttribute("src");
-    vid.srcObject = null;
-    vid.load();
+    if (nvid) {
+      vid.pause();
+      vid.stop();
+    } else {
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.srcObject = null;
+      vid.load();
+    }
+    BIF.clear();
     $("#player").classList.remove("open");
     pmsg2("");
     bgKey = "";
@@ -3873,6 +4317,7 @@ body.ambient #grid {
     };
     P.idle = setTimeout(go3, TVM ? 5e3 : 3e3);
   }, pupd2 = function() {
+    if (TVM) return;
     if (!PL.classList.contains("open")) return;
     const d = pdur(), t = P.scrub != null ? P.scrub * d : vid.currentTime, f = Math.min(1, Math.max(0, t / d));
     $("#pFill").style.width = f * 100 + "%";
@@ -4077,12 +4522,17 @@ body.ambient #grid {
     if (SS.y) scrollTo({ top: SS.y, behavior: "instant" });
     SS.y = 0;
   }, renderGrid2 = function() {
+    if (TVM) {
+      TVG.render();
+      return;
+    }
     const L = S.grid || [];
     $("#gCount").textContent = L.length + " film" + (L.length > 1 ? "s" : "");
     $("#gEmpty").style.display = L.length ? "none" : "block";
     $("#tiles").innerHTML = L.map((it, i) => '<div class="tile" data-i="'.concat(i, '" role="button" tabindex="0" aria-label="').concat(esc(it.title), '"><div class="ph">').concat(it.thumb ? '<img src="'.concat(esc(it.thumbT || it.thumb), '" alt="" loading="lazy" decoding="async">') : poster2(it)).concat(prog(it), "</div><b>").concat(esc(it.title), "</b><small>").concat(esc(it.year)).concat(it.min ? " · " + fmt(it.min) : "", "</small></div>")).join("");
     if (!TVM) for (const t of $("#tiles").children) tileIO.observe(t);
   }, onScroll2 = function() {
+    if (TVM) return;
     if (sRaf) return;
     sRaf = requestAnimationFrame(() => {
       sRaf = 0;
@@ -4102,6 +4552,10 @@ body.ambient #grid {
       }
     });
   }, snapTo2 = function(y) {
+    if (TVM) {
+      TVG.show(y > 0);
+      return;
+    }
     if (snapping) return;
     const y0 = scrollY, d = y - y0;
     if (Math.abs(d) < 2) return;
@@ -4257,14 +4711,27 @@ body.ambient #grid {
       fiche.style.setProperty("--fc", t[0]);
       fiche.style.setProperty("--fg", "radial-gradient(70% 60% at 12% 0%,color-mix(in oklab,".concat(t[0], " 85%,black) 0%,transparent 70%),radial-gradient(60% 70% at 92% 35%,color-mix(in oklab,").concat(t[1], " 75%,black) 0%,transparent 70%),linear-gradient(180deg,color-mix(in oklab,").concat(t[2] || t[1], " 70%,black) 0%,color-mix(in oklab,").concat(t[2] || t[1], " 35%,#020607) 60%,#020607 100%)"));
     };
-    artTone2(it).then(setBg);
-    if (S.src === "plex" && !it.art) detail2(it).then(() => {
+    if (!TVM) artTone2(it).then(setBg);
+    if (!TVM && S.src === "plex" && !it.art) detail2(it).then(() => {
       if (it.art2 && !it.art) {
         it.art = it.art2;
         delete arts[it.key];
         artTone2(it).then(setBg);
       }
     });
+    if (TVM) {
+      TVBG.set("fiche", it);
+      closeMenus2();
+      document.body.classList.add("tv-f");
+      fiche.scrollTop = 0;
+      fiche.classList.remove("out");
+      fiche.classList.add("open");
+      void fiche.offsetWidth;
+      fiche.classList.add("show");
+      F.busy = false;
+      $("#fPlay").focus({ preventScroll: true });
+      return;
+    }
     const r0 = visible(from);
     fiche.style.setProperty("--fx", r0 ? r0.left + r0.width / 2 + "px" : "50%");
     fiche.style.setProperty("--fy", r0 ? r0.top + r0.height / 2 + "px" : "50%");
@@ -4301,6 +4768,16 @@ body.ambient #grid {
   }, closeFiche2 = function(now) {
     if (!F.open || F.closing) return;
     const it = F.it, from = F.from;
+    if (TVM) {
+      fiche.classList.remove("open", "show", "out");
+      document.body.classList.remove("tv-f");
+      F.open = F.busy = false;
+      F.it = null;
+      const c = cur();
+      if (TVG.on) TVBG.set("grid", c);
+      else if (c) TVBG.set("hero", c);
+      return;
+    }
     T3.stop();
     if (F.fly) {
       F.fly.anim.onfinish = null;
@@ -4387,7 +4864,7 @@ body.ambient #grid {
     clearTimeout(tt);
     tt = setTimeout(() => t.classList.remove("on"), 2200);
   };
-  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, keepAlive = keepAlive2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, nextLogo = nextLogo2, setFT = setFT2, audList = audList2, fillTvBits = fillTvBits2, audClose = audClose2, fillCast = fillCast2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, gTitle = gTitle2, closeSearch = closeSearch2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
+  var poster = poster2, purl = purl2, mapPlex = mapPlex2, detail = detail2, apply = apply2, render = render2, layout = layout2, go = go2, showInfo = showInfo2, paint = paint2, demoArt = demoArt2, backdrop = backdrop2, hsl = hsl2, hex = hex2, palette = palette2, artTone = artTone2, tone = tone2, pretone = pretone2, sheet = sheet2, oldSheet = oldSheet2, openPlay = openPlay2, natDirect = natDirect2, needHls = needHls2, pmsg = pmsg2, canDirect = canDirect2, curQual = curQual2, hlsUrl = hlsUrl2, natTracks = natTracks2, retrack = retrack2, chkStart = chkStart2, keepAlive = keepAlive2, report = report2, closePlayer = closePlayer2, demoPlay = demoPlay2, wake = wake2, pupd = pupd2, restartAt = restartAt2, setLand = setLand2, endDrag = endDrag2, idleOk = idleOk2, poke = poke2, fadeVol = fadeVol2, showAmb = showAmb2, stillAmb = stillAmb2, exitAmbient = exitAmbient2, pickFive = pickFive2, enterSaver = enterSaver2, slide = slide2, saverInfo = saverInfo2, exitSaver = exitSaver2, renderGrid = renderGrid2, onScroll = onScroll2, snapTo = snapTo2, ficheBtns = ficheBtns2, nextLogo = nextLogo2, setFT = setFT2, audList = audList2, fillTvBits = fillTvBits2, audClose = audClose2, fillCast = fillCast2, fillFiche = fillFiche2, flyRect = flyRect2, openFiche = openFiche2, closeFiche = closeFiche2, menus = menus2, closeMenus = closeMenus2, gTitle = gTitle2, closeSearch = closeSearch2, openDrawer = openDrawer2, closeAll = closeAll2, renderLibs = renderLibs2, toast = toast2;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const store = { get(k, d) {
@@ -4500,19 +4977,22 @@ body.ambient #grid {
     return LC[v] || (v ? v.slice(0, 2).toUpperCase() : "—");
   };
   async function detail1(it) {
-    var _a2, _b, _c, _d, _e, _f, _g;
+    var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
     try {
       const m = (await pget("/library/metadata/" + it.key)).Metadata[0];
       const st = (((_d = (_c = (_b = (_a2 = m.Media) == null ? void 0 : _a2[0]) == null ? void 0 : _b.Part) == null ? void 0 : _c[0]) == null ? void 0 : _d.Stream) || []).filter((s) => s.streamType === 2);
       const a = st.find((s) => s.selected) || st.find((s) => s.default) || st[0];
       it.lang = a ? a.language || a.languageTag || a.displayTitle || "—" : "—";
-      it.audios = st.map((x) => ({ id: x.id, code: lc2(x.languageCode || x.languageTag || x.language), label: x.displayTitle || x.language || "Piste", selected: x === a }));
+      it.audios = st.map((x) => ({ id: x.id, codec: x.codec, code: lc2(x.languageCode || x.languageTag || x.language), label: x.displayTitle || x.language || "Piste", selected: x === a }));
       it.audAlt = !!a && st[0] !== a;
       it.director = (m.Director || []).map((d) => d.tag).slice(0, 2).join(", ");
       if (m.Role) it.cast = m.Role.map((r) => ({ name: r.tag, img: r.thumb, role: r.role }));
       const part = (_g = (_f = (_e = m.Media) == null ? void 0 : _e[0]) == null ? void 0 : _f.Part) == null ? void 0 : _g[0];
       it.partId = part == null ? void 0 : part.id;
-      it.subs = ((part == null ? void 0 : part.Stream) || []).filter((x) => x.streamType === 3).map((x) => ({ id: x.id, lang: String(x.languageCode || x.languageTag || x.language || "").toLowerCase(), label: x.displayTitle || x.language || "Sous-titres", forced: !!x.forced || /forc/i.test("".concat(x.title || "", " ").concat(x.displayTitle || "", " ").concat(x.extendedDisplayTitle || "")), selected: !!x.selected }));
+      it.partKey = part == null ? void 0 : part.key;
+      it.vres = (_i = (_h = m.Media) == null ? void 0 : _h[0]) == null ? void 0 : _i.videoResolution;
+      it.bits = (((part == null ? void 0 : part.Stream) || []).find((x) => x.streamType === 1) || {}).bitDepth || 8;
+      it.subs = ((part == null ? void 0 : part.Stream) || []).filter((x) => x.streamType === 3).map((x) => ({ id: x.id, codec: x.codec, ext: x.key || "", lang: String(x.languageCode || x.languageTag || x.language || "").toLowerCase(), label: x.displayTitle || x.language || "Sous-titres", forced: !!x.forced || /forc/i.test("".concat(x.title || "", " ").concat(x.displayTitle || "", " ").concat(x.extendedDisplayTitle || "")), selected: !!x.selected }));
       const lg = (m.Image || []).find((x) => x.type === "clearLogo");
       if (lg && lg.url) it.logo = purl2(lg.url);
       it.noLogo = !it.logo;
@@ -4733,7 +5213,165 @@ body.ambient #grid {
   const tones = {}, FALL = ["#2f8783", "#123c3d"];
   const arts = {};
   const playUrl = (it) => "https://app.plex.tv/desktop/#!/server/".concat(S.mid, "/details?key=").concat(encodeURIComponent("/library/metadata/" + it.key));
-  const vid = $("#vid"), P = { it: null, hls: null, sess: "", timer: 0, idle: 0, demo: null };
+  const NAT = window.NegNative || null;
+  const NCAP = (() => {
+    try {
+      return NAT ? JSON.parse(NAT.caps()) : { v: {}, a: [] };
+    } catch (e) {
+      return { v: {}, a: [] };
+    }
+  })();
+  const nvid = NAT && (() => {
+    const el = document.createElement("div"), st = { pos: 0, at: 0, dur: 0, buf: 0, play: false, want: false, seek: false, src: "" };
+    const fire = (n) => el.dispatchEvent(new Event(n));
+    const now = () => st.play && !st.seek ? Math.min(st.dur || 1e9, st.pos + (performance.now() - st.at) / 1e3) : st.pos;
+    Object.defineProperties(el, {
+      currentTime: { get: now, set(t) {
+        st.pos = Math.max(0, t);
+        st.at = performance.now();
+        st.seek = true;
+        NAT.seek(Math.round(st.pos * 1e3));
+        fire("seeking");
+      } },
+      duration: { get: () => st.dur || NaN },
+      paused: { get: () => !st.want },
+      seeking: { get: () => st.seek },
+      buffered: { get: () => ({ length: st.dur ? 1 : 0, start: () => 0, end: () => Math.max(st.buf, now()) }) },
+      poster: { set() {
+      }, get: () => "" },
+      srcObject: { set() {
+      }, get: () => null },
+      muted: { value: false, writable: true },
+      volume: { value: 1, writable: true }
+    });
+    el.play = () => {
+      st.want = true;
+      NAT.play();
+      return Promise.resolve();
+    };
+    el.pause = () => {
+      const w = st.want;
+      st.want = false;
+      NAT.pause();
+      if (w) fire("pause");
+    };
+    el.load = () => {
+    };
+    el.canPlayType = () => "";
+    el.open = (o) => {
+      Object.assign(st, { pos: (o.start || 0) / 1e3, at: performance.now(), dur: 0, buf: 0, play: false, want: true, seek: false, src: o.url });
+      document.body.classList.add("nplay");
+      NAT.open(JSON.stringify(o));
+      fire("waiting");
+    };
+    el.stop = () => {
+      st.want = st.play = false;
+      st.dur = 0;
+      document.body.classList.remove("nplay");
+      NAT.stop();
+    };
+    window.negEvt = (n, a) => {
+      a = a || {};
+      if (a.pos != null && !(st.seek && n === "tick")) {
+        st.pos = a.pos / 1e3;
+        st.at = performance.now();
+      }
+      if (a.dur > 0) st.dur = a.dur / 1e3;
+      if (a.buf != null) st.buf = a.buf / 1e3;
+      if (n === "tick") fire("timeupdate");
+      else if (n === "playing") {
+        const f = !st.play;
+        st.play = true;
+        st.seek = false;
+        if (!st.want) {
+          st.want = true;
+        }
+        if (f) {
+          fire("play");
+          fire("playing");
+        } else fire("playing");
+      } else if (n === "paused") {
+        st.play = false;
+        if (st.want && a.user) {
+          st.want = false;
+          fire("pause");
+        }
+      } else if (n === "waiting") {
+        st.play = false;
+        fire("waiting");
+      } else if (n === "seeked") {
+        st.seek = false;
+        fire("seeked");
+      } else if (n === "ready") {
+        fire("loadedmetadata");
+      } else if (n === "ended") {
+        st.play = st.want = false;
+        fire("ended");
+      } else if (n === "error" || n === "noaudio") {
+        el.why = n + " " + (a.msg || "");
+        fire("nfail");
+      }
+    };
+    return el;
+  })();
+  const BIF = /* @__PURE__ */ (() => {
+    let id = 0, buf = null, n = 0, iv = 0, tab = null, urls = /* @__PURE__ */ new Map(), tok = 0;
+    const clear = () => {
+      for (const u of urls.values()) URL.revokeObjectURL(u);
+      urls.clear();
+      buf = tab = null;
+      n = 0;
+    };
+    async function load(part) {
+      if (id === part && (buf || tok < 0)) return;
+      clear();
+      id = part;
+      const me = ++tok;
+      if (!part || S.src !== "plex") return;
+      try {
+        const r = await fetch(purl2("/library/parts/".concat(part, "/indexes/sd")));
+        if (!r.ok) throw 0;
+        const b = await r.arrayBuffer();
+        if (me !== tok) return;
+        const d = new DataView(b);
+        if (d.getUint32(0) !== 2302822726) throw 0;
+        n = d.getUint32(12, true);
+        iv = d.getUint32(16, true) || 1e3;
+        tab = d;
+        buf = b;
+      } catch (e) {
+      }
+    }
+    function at(sec) {
+      if (!buf || !n) return "";
+      let lo = Math.max(0, Math.min(n - 1, Math.floor(sec * 1e3 / iv / Math.max(1, tab.getUint32(64 + 8, true) - tab.getUint32(64, true)))));
+      if (urls.has(lo)) return urls.get(lo);
+      const a = tab.getUint32(64 + lo * 8 + 4, true), b = tab.getUint32(64 + (lo + 1) * 8 + 4, true);
+      if (b <= a) return "";
+      const u = URL.createObjectURL(new Blob([new Uint8Array(buf, a, b - a)], { type: "image/jpeg" }));
+      urls.set(lo, u);
+      if (urls.size > 160) {
+        const k = urls.keys().next().value;
+        URL.revokeObjectURL(urls.get(k));
+        urls.delete(k);
+      }
+      return u;
+    }
+    return { load, at, clear: () => {
+      tok++;
+      id = 0;
+      clear();
+    }, get ok() {
+      return !!buf;
+    }, get size() {
+      return buf ? buf.byteLength : 0;
+    }, get n() {
+      return n;
+    }, get iv() {
+      return iv;
+    } };
+  })();
+  const vid = nvid || $("#vid"), P = { it: null, hls: null, sess: "", timer: 0, idle: 0, demo: null };
   const HLS_SRC = "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js";
   let hlsLoad;
   const tc = (sec) => {
@@ -4742,6 +5380,11 @@ body.ambient #grid {
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
   };
   const QUAL = [{ id: "orig", label: "Originale", br: 2e5, res: "" }, { id: "1080", label: "1080p", br: 8e3, res: "1920x1080" }, { id: "720", label: "720p", br: 4e3, res: "1280x720" }, { id: "480", label: "480p", br: 1500, res: "720x480" }];
+  const subWant = (it) => {
+    const f = (it.subs || []).find((x) => x.forced && /^(fr|fre|fra|french|français|francais)/.test(x.lang));
+    return it.subPick != null ? it.subPick : f ? f.id : 0;
+  };
+  const posNow = () => P.started ? vid.currentTime : P.start || 0;
   async function play(it, fromStart) {
     var _a2, _b;
     closeAll2();
@@ -4750,8 +5393,13 @@ body.ambient #grid {
       P.retry = false;
       P.qi = null;
       P.stalls = [];
+      P.natFail = false;
+      P.fin = 0;
     }
     P.it = it;
+    P.started = false;
+    P.pausedAt = 0;
+    P.fix = 0;
     $("#pQ").value = store.get("qual", "auto");
     if (P.hls) {
       P.hls.destroy();
@@ -4777,7 +5425,10 @@ body.ambient #grid {
     if (!TVM && !matchMedia("(pointer:coarse)").matches) (_b = (_a2 = $("#player")).requestFullscreen) == null ? void 0 : _b.call(_a2).catch(() => {
     });
     vid.poster = it.art || "";
-    const start = fromStart ? 0 : (it.offset || 0) / 1e3;
+    const start = P.start = fromStart ? 0 : (it.offset || 0) / 1e3;
+    if (S.src !== "plex") P.start = 0;
+    $("#pQ").options[1].text = "Originale" + (it.res && it.res !== "—" ? " · " + it.res : "");
+    BIF.clear();
     if (S.src !== "plex") {
       demoPlay2(it);
       return;
@@ -4789,6 +5440,22 @@ body.ambient #grid {
       const forced = (it.subs || []).find((x) => x.forced && isFr(x.lang));
       const want = it.subPick != null ? it.subPick : forced ? forced.id : 0;
       $("#pSub").hidden = !forced || want !== forced.id;
+      setTimeout(() => {
+        if (P.it === it && it.partId) BIF.load(it.partId);
+      }, 900);
+      if (NAT && !P.natFail && natDirect2(it)) {
+        P.direct = true;
+        clearInterval(P.timer);
+        P.timer = setInterval(keepAlive2, 1e4);
+        vid.open({
+          url: purl2(it.partKey),
+          hls: false,
+          start: Math.round(start * 1e3),
+          ...natTracks2(it, want),
+          exts: (it.subs || []).filter((x) => x.ext).map((x) => ({ id: String(x.id), url: purl2(x.ext), codec: x.codec || "srt", lang: x.lang }))
+        });
+        return;
+      }
       if (it.partId) {
         const cur0 = (it.subs || []).find((x) => x.selected);
         if ((cur0 ? cur0.id : 0) !== want) {
@@ -4798,6 +5465,15 @@ body.ambient #grid {
           } catch (e) {
           }
         }
+      }
+      if (NAT) {
+        P.direct = false;
+        clearInterval(P.timer);
+        P.timer = setInterval(keepAlive2, 1e4);
+        await fetch(hlsUrl2(it, "decision"), { headers: { Accept: "application/json" } }).catch(() => {
+        });
+        vid.open({ url: hlsUrl2(it, "start.m3u8"), hls: true, start: Math.round(start * 1e3), audio: 0, text: -1, ext: "", exts: [] });
+        return;
       }
       P.direct = canDirect2(it.media) && !want && !it.audAlt;
       if (P.direct) {
@@ -4813,7 +5489,7 @@ body.ambient #grid {
             if (!d.fatal) return;
             if (d.type === "networkError" && !P.retry) {
               P.retry = true;
-              const t = vid.currentTime;
+              const t = posNow();
               pmsg2("Reconnexion…");
               P.hls.destroy();
               P.hls = null;
@@ -4879,7 +5555,14 @@ body.ambient #grid {
     PL.classList.toggle("muted", vid.muted);
   };
   {
-    const bar = $("#pBar");
+    const bar = $("#pBar"), tp = $("#pTip");
+    tp.innerHTML = '<img alt=""><b></b>';
+    const tip = (t) => {
+      tp.lastChild.textContent = tc(t);
+      const u = BIF.at(t);
+      tp.classList.toggle("im", !!u);
+      if (u && tp.firstChild.src !== u) tp.firstChild.src = u;
+    };
     const frac = (e) => {
       const r = bar.getBoundingClientRect(), land = PL.classList.contains("land") && !document.fullscreenElement;
       return Math.min(1, Math.max(0, land ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width));
@@ -4887,7 +5570,7 @@ body.ambient #grid {
     const show = (f) => {
       P.scrub = f;
       $("#pTip").style.left = f * 100 + "%";
-      $("#pTip").textContent = tc(f * pdur());
+      tip(f * pdur());
       pupd2();
     };
     bar.addEventListener("pointerdown", (e) => {
@@ -4963,7 +5646,7 @@ body.ambient #grid {
   });
   vid.addEventListener("waiting", () => {
     pmsg2("Chargement…");
-    if (S.src !== "plex" || !P.hls || vid.currentTime < 2 || store.get("qual", "auto") !== "auto") return;
+    if (S.src !== "plex" || !P.hls || !P.started || store.get("qual", "auto") !== "auto") return;
     const n = performance.now();
     if (vid.seeking || n - (P.seekAt || 0) < 8e3 || n - (P.resumeAt || 0) < 8e3) return;
     P.stalls = (P.stalls || []).filter((t) => n - t < 6e4);
@@ -4972,7 +5655,7 @@ body.ambient #grid {
     if (P.stalls.length >= 3 && qi < QUAL.length - 1) {
       P.stalls = [];
       P.qi = qi + 1;
-      const t = vid.currentTime;
+      const t = posNow();
       toast2("Qualité réduite à " + QUAL[P.qi].label + " pour éviter les coupures");
       restartAt2(t);
     }
@@ -4982,7 +5665,7 @@ body.ambient #grid {
     P.qi = null;
     if (P.it && S.src === "plex") {
       toast2("Qualité : " + e.target.selectedOptions[0].text);
-      restartAt2(vid.currentTime);
+      restartAt2(posNow());
     }
   };
   vid.addEventListener("pause", () => {
@@ -4995,7 +5678,8 @@ body.ambient #grid {
     const n = P.resumeAt = performance.now(), gap = P.pausedAt ? n - P.pausedAt : 0;
     P.pausedAt = 0;
     if (gap < 2e4 || S.src !== "plex") return;
-    const t0 = vid.currentTime, it = P.it, stuck = () => P.it === it && PL.classList.contains("open") && !vid.paused && P.resumeAt === n && (P.seekAt || 0) < n && Math.abs(vid.currentTime - t0) < 0.3;
+    if (!P.started || NAT) return;
+    const t0 = posNow(), it = P.it, stuck = () => P.it === it && PL.classList.contains("open") && !vid.paused && P.resumeAt === n && (P.seekAt || 0) < n && Math.abs(vid.currentTime - t0) < 0.3;
     setTimeout(() => {
       if (stuck() && P.hls) P.hls.startLoad();
     }, 2500);
@@ -5004,9 +5688,25 @@ body.ambient #grid {
     }, 7e3);
   });
   vid.addEventListener("ended", () => {
-    report2("stopped");
-    if (P.it) P.it.offset = 0;
+    if (!P.started || posNow() < pdur() * 0.9) {
+      if (P.it && S.src === "plex" && (P.fin = (P.fin || 0) + 1) < 3) restartAt2(posNow());
+      else closePlayer2();
+      return;
+    }
+    const it = P.it;
     closePlayer2();
+    if (it) it.offset = 0;
+  });
+  ["timeupdate", "playing", "seeked"].forEach((ev) => vid.addEventListener(ev, chkStart2));
+  vid.addEventListener("seeked", () => {
+    if ($("#player").classList.contains("loading")) pmsg2("");
+  });
+  vid.addEventListener("nfail", () => {
+    if (!PL.classList.contains("open")) return;
+    if (P.direct) {
+      P.natFail = true;
+      restartAt2(posNow());
+    } else pmsg2("Lecture impossible (" + vid.why + ").");
   });
   vid.addEventListener("error", () => {
     if (!P.hls && !P.demo && $("#player").classList.contains("open")) pmsg2("Ce fichier ne peut pas être lu directement par le navigateur.");
@@ -5342,6 +6042,258 @@ body.ambient #grid {
   document.addEventListener("animationend", (e) => {
     if (e.animationName === "pop") e.target.classList.remove("pop");
   });
+  const TVBG = (() => {
+    if (!TVM) return null;
+    const W = 96, H = 54, cv = document.createElement("canvas");
+    cv.id = "tvbg";
+    cv.width = W;
+    cv.height = H;
+    document.body.prepend(cv);
+    const o = { willReadFrequently: true }, g = cv.getContext("2d", o), mk = () => {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      return c;
+    };
+    const from = mk(), to = mk(), fg = from.getContext("2d", o), tg = to.getContext("2d", o), ims = {};
+    let raf2 = 0, want = "";
+    g.fillStyle = "#14030c";
+    g.fillRect(0, 0, W, H);
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => {
+      a = rgb(a);
+      b = rgb(b);
+      return "rgb(".concat(a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(","), ")");
+    };
+    const load = (it) => {
+      if (ims[it.key]) return ims[it.key];
+      const src = it.artS || demoArt2(it) || it.thumbS;
+      return ims[it.key] = new Promise((ok) => {
+        if (!src) {
+          ok(null);
+          return;
+        }
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => ok(im);
+        im.onerror = () => ok(null);
+        im.src = src.startsWith("data:") ? src : src + "&bscolor=1";
+      });
+    };
+    function fade() {
+      cancelAnimationFrame(raf2);
+      fg.drawImage(cv, 0, 0);
+      const t0 = performance.now();
+      let last = 0;
+      const st = (t) => {
+        const k = Math.min(1, (t - t0) / 320);
+        if (t - last > 30 || k === 1) {
+          last = t;
+          g.globalAlpha = 1;
+          g.drawImage(from, 0, 0);
+          g.globalAlpha = k;
+          g.drawImage(to, 0, 0);
+          g.globalAlpha = 1;
+        }
+        if (k < 1) raf2 = requestAnimationFrame(st);
+      };
+      raf2 = requestAnimationFrame(st);
+    }
+    async function set(mode, it) {
+      const id = mode + (it ? it.key : "");
+      if (want === id) return;
+      want = id;
+      const im = it ? await load(it) : null;
+      if (want !== id) return;
+      const c = it ? await artTone2(it) : ["#7a1048", "#2a0718", "#2a0718"];
+      if (want !== id) return;
+      const gr = tg.createLinearGradient(0, 0, 0, H);
+      tg.globalAlpha = 1;
+      tg.filter = "none";
+      if (mode === "hero") {
+        gr.addColorStop(0, c[0]);
+        gr.addColorStop(0.6, mix(c[0], c[2] || c[1], 0.45));
+        gr.addColorStop(1, mix(c[2] || c[1], "#000000", 0.35));
+      } else {
+        gr.addColorStop(0, mix(c[0], "#6f003f", mode === "grid" ? 0.45 : 0.2));
+        gr.addColorStop(0.55, mix(c[2] || c[1], "#16030d", 0.68));
+        gr.addColorStop(1, "#050104");
+      }
+      tg.fillStyle = gr;
+      tg.fillRect(0, 0, W, H);
+      if (im && mode !== "grid") {
+        const r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
+        tg.globalAlpha = mode === "hero" ? 0.6 : 0.28;
+        tg.filter = "blur(2px) saturate(1.2)";
+        tg.drawImage(im, (W - w) / 2 - 2, (H - h) / 2 - 2, w + 4, h + 4);
+        tg.filter = "none";
+        tg.globalAlpha = 1;
+      }
+      const sh = tg.createLinearGradient(0, 0, 0, H);
+      sh.addColorStop(0, "rgba(0,0,0,.22)");
+      sh.addColorStop(0.18, "rgba(0,0,0,.04)");
+      sh.addColorStop(0.5, "rgba(0,0,0,.08)");
+      sh.addColorStop(0.75, "rgba(8,1,5,.6)");
+      sh.addColorStop(1, "rgba(8,1,5,.9)");
+      tg.fillStyle = sh;
+      tg.fillRect(0, 0, W, H);
+      fade();
+    }
+    return { set };
+  })();
+  const TVG = (() => {
+    if (!TVM) return null;
+    {
+      const keep = "#stage,#info,#rowT,#empty,#toGrid,#prev,#next,#wtop,#wbot,#bgx,#shade,.bgc,#fx,style,script";
+      for (const e of [...$("#app").children]) if (!e.matches(keep)) document.body.appendChild(e);
+    }
+    const COL = 6, X0 = 196, CW = 249, GAP = 22, PH = 374, ROW = 478, Y0 = 236, Y1 = 300, POOL = 5;
+    const el = document.createElement("section");
+    el.id = "tvg";
+    el.setAttribute("aria-label", "Tous les films");
+    el.innerHTML = '<div class="strip"><h2 class="wide" id="tvgT"></h2></div><div id="tvgF" tabindex="0" role="button"></div><p id="tvgN">Aucun film ne correspond.</p>';
+    document.body.appendChild(el);
+    const strip = el.querySelector(".strip"), ring = el.querySelector("#tvgF"), rows = [];
+    for (let i2 = 0; i2 < POOL; i2++) {
+      const r = document.createElement("div");
+      r.className = "tr";
+      r._n = -1;
+      r.innerHTML = '<div class="tt"><div class="ph"></div><b></b><small></small></div>'.repeat(COL);
+      strip.appendChild(r);
+      rows.push(r);
+    }
+    let i = 0, on = false, ver = 0;
+    const L = () => S.grid || [];
+    function fill(r, n) {
+      if (r._n === n && r._v === ver) return;
+      r._n = n;
+      r._v = ver;
+      r.style.transform = "translateY(".concat(n * ROW, "px)");
+      for (let c = 0; c < COL; c++) {
+        const t = r.children[c], it = L()[n * COL + c];
+        t.style.visibility = it ? "" : "hidden";
+        if (!it) continue;
+        const ph = t.firstChild;
+        if (it.thumb) {
+          let im = ph._im;
+          if (!im) {
+            ph.textContent = "";
+            im = ph._im = new Image();
+            im.decoding = "async";
+            im.alt = "";
+            ph.appendChild(im);
+          }
+          const src = it.thumbT || it.thumb;
+          if (im._s !== src) {
+            im._s = src;
+            im.style.opacity = 0;
+            im.onload = () => {
+              im.style.opacity = 1;
+            };
+            im.src = src;
+          }
+        } else {
+          ph._im = null;
+          ph.innerHTML = poster2(it);
+        }
+        let pg = ph.querySelector(".pg");
+        if (pg) pg.remove();
+        const h = prog(it);
+        if (h) ph.insertAdjacentHTML("beforeend", h);
+        t.children[1].textContent = it.title;
+        t.children[2].textContent = it.year + (it.min ? " · " + fmt(it.min) : "");
+      }
+    }
+    const yOf = (r) => r === 0 ? Y0 : Y1;
+    function draw(jump) {
+      const n = L().length;
+      if (i >= n) i = Math.max(0, n - 1);
+      const r = Math.floor(i / COL), c = i % COL, max = Math.ceil(n / COL);
+      const from = Math.max(0, Math.min(r - 1, max - POOL));
+      for (let k = from; k < from + POOL; k++) {
+        const row = rows[k % POOL];
+        if (k < max) fill(row, k);
+        else {
+          row._n = -1;
+          row.style.transform = "translateY(-9999px)";
+        }
+      }
+      if (jump) {
+        strip.style.transition = ring.style.transition = "none";
+      }
+      strip.style.transform = "translate3d(0,".concat(yOf(r) - r * ROW, "px,0)");
+      ring.style.transform = "translate3d(".concat(X0 + c * (CW + GAP), "px,").concat(yOf(r), "px,0)");
+      if (jump) {
+        void strip.offsetWidth;
+        strip.style.transition = ring.style.transition = "";
+      }
+      ring.style.display = n ? "" : "none";
+      $("#tvgN").style.display = n ? "none" : "block";
+      const it = L()[i];
+      ring.setAttribute("aria-label", it ? it.title : "");
+    }
+    return {
+      get on() {
+        return on;
+      },
+      get it() {
+        return L()[i];
+      },
+      el: ring,
+      render() {
+        const k = this.key;
+        ver++;
+        const f = L().findIndex((x) => x.key === k);
+        i = f >= 0 && !S.q ? f : 0;
+        $("#tvgT").innerHTML = (S.q ? "Recherche : « ".concat(esc(S.q), " »") : "Tous les films") + "<span>".concat(L().length, " film").concat(L().length > 1 ? "s" : "", "</span>");
+        draw(true);
+      },
+      refresh() {
+        ver++;
+        draw(true);
+      },
+      show(v) {
+        if (on === v) return;
+        on = v;
+        document.body.classList.toggle("tv-grid", v);
+        document.body.classList.toggle("scrolled", v);
+        closeMenus2();
+        if (v) {
+          draw(true);
+          TVBG.set("grid", cur());
+        } else {
+          const c = cur();
+          c && TVBG.set("hero", c);
+        }
+      },
+      /* renvoie 'left' ou 'up' quand on sort de la grille */
+      move(k, rep) {
+        const n = L().length, c = i % COL, r = Math.floor(i / COL);
+        let j = i;
+        if (k === "ArrowRight") {
+          if (c === COL - 1 || i === n - 1) return "";
+          j = i + 1;
+        } else if (k === "ArrowLeft") {
+          if (!c) return rep ? "" : "left";
+          j = i - 1;
+        } else if (k === "ArrowDown") {
+          if (i + COL < n) j = i + COL;
+          else if (r < Math.floor((n - 1) / COL)) j = n - 1;
+          else return "";
+        } else {
+          if (!r) return rep ? "" : "up";
+          j = i - COL;
+        }
+        i = j;
+        this.key = L()[i].key;
+        draw();
+        return "";
+      }
+    };
+  })();
+  if (TVG) TVG.el.onclick = () => {
+    const it = TVG.it;
+    if (it) sheet2(it);
+  };
   const prog = (it) => it.offset > 6e4 && it.dms ? '<span class="pg"><i style="width:'.concat(Math.min(100, it.offset / it.dms * 100).toFixed(1), '%"></i></span>') : "";
   const tileIO = new IntersectionObserver((es) => {
     let k = 0;
@@ -5388,13 +6340,13 @@ body.ambient #grid {
     });
   });
   const appEl = $("#app"), gridEl = $("#grid");
-  const G = () => gridEl.offsetTop;
+  const G = () => TVM ? 1 : gridEl.offsetTop;
   let snapping = false, cool = 0, sRaf = 0;
   addEventListener("scroll", onScroll2, { passive: true });
   addEventListener("resize", onScroll2);
   onScroll2();
   const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const inHero = () => scrollY < G() - 4, atGridTop = () => Math.abs(scrollY - G()) <= 4;
+  const inHero = () => TVM ? !TVG.on : scrollY < G() - 4, atGridTop = () => !TVM && Math.abs(scrollY - G()) <= 4;
   const busy = () => F.open || snapping || performance.now() - cool < 450 || document.body.classList.contains("saver") || document.body.classList.contains("ambient") || $("#sheet").classList.contains("open") || $("#drawer").classList.contains("open") || $("#player").classList.contains("open");
   addEventListener("wheel", (e) => {
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) return;
@@ -5646,11 +6598,8 @@ body.ambient #grid {
   $("#q").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      const t = $("#tiles .tile");
-      if (TVM && t) {
-        t.focus();
-        window.scrollTo({ top: $("#grid").offsetTop, behavior: "smooth" });
-      } else $("#q").blur();
+      if (TVM && TVG.it) TVG.el.focus();
+      else $("#q").blur();
     }
   });
   stage.addEventListener("pointerdown", closeMenus2);
@@ -5757,9 +6706,19 @@ body.ambient #grid {
       return best;
     }, tpUpd2 = function() {
       if (!PL.classList.contains("open") || PL.classList.contains("idle")) return;
-      const d = pdur(), t = SC != null ? SC : vid.currentTime, f = Math.min(1, Math.max(0, t / d));
+      const d = pdur(), t = SC != null ? SC : posNow(), f = Math.min(1, Math.max(0, t / d));
       $("#tvpFill").style.transform = "scaleX(".concat(f.toFixed(4), ")");
-      $("#tvpK").style.left = (f * 100).toFixed(2) + "%";
+      const bw = bar.offsetWidth || 1740, x = f * bw;
+      $("#tvpKw").style.transform = "translate3d(".concat(x.toFixed(1), "px,0,0)");
+      if (SC != null) {
+        const pv = $("#tvpPv"), im = pv.firstChild, u = BIF.at(t);
+        pv.classList.toggle("im", !!u);
+        if (u && im._u !== u) {
+          im._u = u;
+          im.src = u;
+        }
+        pv.style.transform = "translate3d(".concat(Math.max(200, Math.min(bw - 200, x)).toFixed(1), "px,0,0)");
+      }
       $("#tvpC").textContent = tc(t);
       $("#tvpR").textContent = "-" + tc(Math.max(0, d - t));
       $("#tvpTip").textContent = tc(t);
@@ -5776,7 +6735,7 @@ body.ambient #grid {
       tp.classList.toggle("scrub", SC != null);
     }, scrub2 = function(d) {
       const now = performance.now();
-      SC = Math.max(0, Math.min(pdur() - 2, (SC != null ? SC : vid.currentTime) + d));
+      SC = Math.max(0, Math.min(pdur() - 2, (SC != null ? SC : posNow()) + d));
       clearTimeout(scT);
       scT = setTimeout(scEnd2, 650);
       wake2();
@@ -5795,14 +6754,14 @@ body.ambient #grid {
       wake2();
       tpUpd2();
     }, labels2 = function() {
-      var _a2;
       const it = P.it;
       if (!it) return;
       const a = audList2(it), c = a.find((x) => x.selected) || a[0];
       $("#tvpA span").textContent = c ? c.code : "—";
       const id = it.subPick != null ? it.subPick : null, s = (it.subs || []).find((x) => x.id === id);
       $("#tvpS span").textContent = id === null ? "Auto" : id === 0 ? "Non" : s ? lc2(s.lang) : "Oui";
-      $("#tvpQ span").textContent = ((_a2 = $("#pQ").selectedOptions[0]) == null ? void 0 : _a2.text) || "Auto";
+      const qs = $("#pQ").selectedOptions[0];
+      $("#tvpQ span").textContent = (qs ? qs.text : "Auto") + (qs && qs.value === "auto" && P.direct && it.res ? " · " + it.res : "");
     }, openPan2 = function(btn, title, opts, pick3) {
       opener = btn;
       pan.querySelector("h3").textContent = title;
@@ -5919,44 +6878,17 @@ body.ambient #grid {
       const l = [...row.querySelectorAll("button")], t = l[l.indexOf(a) + (k === "ArrowRight" ? 1 : -1)];
       if (t) pf(t);
     }, gridMove2 = function(a, k, e) {
-      const ts = $("#tiles").children, n = ts.length, i = +a.dataset.i, cols = 6;
-      let j = i;
-      if (k === "ArrowRight") {
-        if (i % cols === cols - 1 || i === n - 1) return;
-        j = i + 1;
-      } else if (k === "ArrowLeft") {
-        if (i % cols === 0) {
-          if (!e.repeat) focus(pick2(a.getBoundingClientRect(), k, cands(document.body)));
-          return;
-        }
-        j = i - 1;
-      } else if (k === "ArrowDown") {
-        if (i + cols < n) j = i + cols;
-        else if (Math.floor(i / cols) < Math.floor((n - 1) / cols)) j = n - 1;
-        else return;
-      } else {
-        if (i < cols) {
-          if (!e.repeat) {
-            snapTo2(0);
-            setTimeout(carMode, 300);
-          }
-          return;
-        }
-        j = i - cols;
-      }
-      const t = ts[j];
-      t.focus({ preventScroll: true });
-      lastGood = lastTile = t;
-      document.body.classList.remove("tv-car");
-      if (Math.floor(i / cols) !== Math.floor(j / cols)) {
-        const r = t.getBoundingClientRect();
-        window.scrollTo({ top: scrollY + r.top - (innerHeight - r.height) / 2, behavior: e.repeat ? "auto" : "smooth" });
-      }
+      const out = TVG.move(k, e.repeat);
+      lastGood = TVG.el;
+      if (out === "up") {
+        snapTo2(0);
+        carMode();
+      } else if (out === "left") focus($("#nav>button"));
     }, tvKey2 = function(e) {
       const k = isOK(e) ? "Enter" : e.key;
       if (e.repeat && /^Arrow/.test(k)) {
         const n = performance.now();
-        if (n - lastMove < 85) {
+        if (n - lastMove < (inHero() ? 120 : 80)) {
           e.preventDefault && e.preventDefault();
           e.stopImmediatePropagation && e.stopImmediatePropagation();
           return;
@@ -6018,7 +6950,7 @@ body.ambient #grid {
       }
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (r === document.body && a && a.classList.contains("tile")) {
+      if (r === document.body && a === TVG.el) {
         gridMove2(a, k, e);
         return;
       }
@@ -6050,11 +6982,7 @@ body.ambient #grid {
       const ar = a.getBoundingClientRect();
       if (r === document.body) {
         if (a.id === "q" && k === "ArrowDown") {
-          const t = $("#tiles .tile");
-          if (t) {
-            focus(t);
-            window.scrollTo({ top: 0 + $("#grid").offsetTop, behavior: "smooth" });
-          }
+          if (TVG.it) focus(TVG.el);
           return;
         }
         if (inHero()) {
@@ -6110,23 +7038,12 @@ body.ambient #grid {
     };
     const OVER = "#fiche,#drawer,#sheet,#player,.menu,#tvLink,#audPop";
     const cands = (r) => [...r.querySelectorAll(r === document.body ? FOC.replace("[tabindex]:", "[tabindex]:not(.tile):not(figure):") : FOC)].filter((e) => (r !== document.body || !e.closest(OVER)) && shown(e));
-    let lastTile = null;
-    const tileNow = () => {
-      const v = (t) => {
-        if (!t || !t.isConnected) return false;
-        const r = t.getBoundingClientRect();
-        return r.top > -60 && r.bottom < innerHeight + 120;
-      };
-      if (v(lastTile)) return lastTile;
-      for (const t of $("#tiles").children) if (v(t)) return t;
-      return $("#tiles .tile");
-    };
+    const tileNow = () => TVG.el;
     let lastGood = null;
     const focus = (e) => {
       if (!e) return false;
       e.focus({ preventScroll: true });
       if (!e.closest(OVER)) lastGood = e;
-      if (e.classList.contains("tile")) lastTile = e;
       if (e.closest("#fCast")) {
         const b = $("#fCast");
         b.scrollTo({ left: e.offsetLeft - b.offsetLeft - (b.clientWidth - e.offsetWidth) / 2, behavior: "smooth" });
@@ -6145,10 +7062,10 @@ body.ambient #grid {
     };
     const inTop = (e) => !!e.closest("#burger,#nav,#demo");
     const restore = (d) => setTimeout(() => {
-      if (lastGood && document.contains(lastGood) && shown(lastGood) && !(inHero() && lastGood.closest("#tiles"))) focus(lastGood);
+      if (lastGood && document.contains(lastGood) && shown(lastGood) && !(inHero() && lastGood === TVG.el)) focus(lastGood);
       else if (inHero()) carMode();
-      else focus($("#tiles .tile"));
-    }, d || 450);
+      else focus(TVG.el);
+    }, d || 60);
     window.bsBack = function() {
       if (isOpen("#tvLink")) {
         tvLinkClose2();
@@ -6185,12 +7102,12 @@ body.ambient #grid {
       }
       if (F.open) {
         closeFiche2();
-        restore(230);
+        restore(20);
         return true;
       }
       if (!inHero()) {
         snapTo2(0);
-        setTimeout(carMode, 300);
+        carMode();
         return true;
       }
       if (!document.body.classList.contains("tv-car")) {
@@ -6214,7 +7131,7 @@ body.ambient #grid {
     };
     const tp = document.createElement("div");
     tp.id = "tvp";
-    tp.innerHTML = '<div class="tvp-top"><div class="tvp-name"><div class="wide" id="tvpN"></div><span id="tvpM"></span></div><div class="tvp-clock"><b id="tvpH"></b><span id="tvpE"></span></div></div>\n  <div class="tvp-bot">\n    <div id="tvpBar" tabindex="0" role="slider" aria-label="Position dans le film"><div class="tk"><i id="tvpBuf"></i><i id="tvpFill"></i></div><b id="tvpK"><span id="tvpTip"></span></b></div>\n    <div class="tvp-tm"><span id="tvpC"></span><span id="tvpR"></span></div>\n    <div class="tvp-row" id="tvpRow">\n      <button id="tvpRe" aria-label="Recommencer">'.concat(I.re, '</button>\n      <button id="tvpBk" aria-label="Reculer de 10 secondes">').concat(I.bk, '<em>10</em></button>\n      <button id="tvpPP" class="pp" aria-label="Lecture ou pause"><span class="a">').concat(I.play, '</span><span class="b">').concat(I.pause, '</span></button>\n      <button id="tvpFw" aria-label="Avancer de 10 secondes"><em>10</em>').concat(I.fw, '</button>\n      <i class="sp"></i>\n      <button id="tvpA" class="tx"><small>Langue</small><span></span></button>\n      <button id="tvpS" class="tx"><small>Sous-titres</small><span></span></button>\n      <button id="tvpQ" class="tx"><small>Qualité</small><span></span></button>\n      <button id="tvpX" class="tx one">Quitter</button>\n    </div>\n  </div>\n  <div id="tvpPan" role="listbox"><h3 class="wide"></h3><div class="ls"></div></div>');
+    tp.innerHTML = '<div class="tvp-top"><div class="tvp-name"><div class="wide" id="tvpN"></div><span id="tvpM"></span></div><div class="tvp-clock"><b id="tvpH"></b><span id="tvpE"></span></div></div>\n  <div class="tvp-bot">\n    <div id="tvpBar" tabindex="0" role="slider" aria-label="Position dans le film"><div class="tk"><i id="tvpBuf"></i><i id="tvpFill"></i></div><div id="tvpKw"><b id="tvpK"></b></div><div id="tvpPv"><img alt=""><span id="tvpTip"></span></div></div>\n    <div class="tvp-tm"><span id="tvpC"></span><span id="tvpR"></span></div>\n    <div class="tvp-row" id="tvpRow">\n      <button id="tvpRe" aria-label="Recommencer">'.concat(I.re, '</button>\n      <button id="tvpBk" aria-label="Reculer de 10 secondes">').concat(I.bk, '<em>10</em></button>\n      <button id="tvpPP" class="pp" aria-label="Lecture ou pause"><span class="a">').concat(I.play, '</span><span class="b">').concat(I.pause, '</span></button>\n      <button id="tvpFw" aria-label="Avancer de 10 secondes"><em>10</em>').concat(I.fw, '</button>\n      <i class="sp"></i>\n      <button id="tvpA" class="tx"><small>Langue</small><span></span></button>\n      <button id="tvpS" class="tx"><small>Sous-titres</small><span></span></button>\n      <button id="tvpQ" class="tx"><small>Qualité</small><span></span></button>\n      <button id="tvpX" class="tx one">Quitter</button>\n    </div>\n  </div>\n  <div id="tvpPan" role="listbox"><h3 class="wide"></h3><div class="ls"></div></div>');
     PL.appendChild(tp);
     const bar = $("#tvpBar"), pan = $("#tvpPan"), row = $("#tvpRow");
     let SC = null, scT = 0, scN = 0, opener = null, lastBtn = null;
@@ -6225,7 +7142,11 @@ body.ambient #grid {
       if (row.contains(e)) lastBtn = e;
     };
     const hhmm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    ["timeupdate", "progress", "play", "pause", "loadedmetadata", "seeked"].forEach((ev) => vid.addEventListener(ev, tpUpd2));
+    ["timeupdate", "progress", "play", "pause", "loadedmetadata", "seeked"].forEach((ev) => vid.addEventListener(ev, () => {
+      PL.classList.toggle("playing", !vid.paused);
+      tpUpd2();
+    }));
+    vid.addEventListener("playing", () => labels2());
     setInterval(tpUpd2, 1e3);
     const step = (e) => {
       scN = e.repeat ? scN + 1 : 0;
@@ -6246,13 +7167,10 @@ body.ambient #grid {
         a.forEach((x) => x.selected = x.id === o.id);
         it.audAlt = a[0].id !== o.id;
         if (S.src === "plex" && it.partId) {
-          const t = vid.currentTime;
-          pmsg2("Chargement…");
-          try {
-            await pget("/library/parts/".concat(it.partId, "?audioStreamID=").concat(o.id, "&allParts=1"), "PUT");
-          } catch (_) {
-          }
-          if (P.it === it) restartAt2(t);
+          const pu = pget("/library/parts/".concat(it.partId, "?audioStreamID=").concat(o.id, "&allParts=1"), "PUT").catch(() => {
+          });
+          if (!P.direct || !NAT) await pu;
+          if (P.it === it) retrack2();
         }
       });
     };
@@ -6260,7 +7178,7 @@ body.ambient #grid {
       const it = P.it, cur0 = it.subPick != null ? it.subPick : null;
       openPan2($("#tvpS"), "Sous-titres", [{ label: "Automatique (seulement si nécessaire)", on: cur0 === null, id: null }, { label: "Désactivés", on: cur0 === 0, id: 0 }, ...(it.subs || []).map((x) => ({ label: x.label + (x.forced ? " (forcés)" : ""), on: cur0 === x.id, id: x.id }))], (o) => {
         it.subPick = o.id;
-        if (S.src === "plex") restartAt2(vid.currentTime);
+        if (S.src === "plex") retrack2();
       });
     };
     $("#tvpQ").onclick = () => {
@@ -6269,7 +7187,8 @@ body.ambient #grid {
         q.value = o.v;
         store.set("qual", o.v);
         P.qi = null;
-        if (S.src === "plex") restartAt2(vid.currentTime);
+        P.natFail = false;
+        if (S.src === "plex") restartAt2(posNow());
       });
     };
     tvpOpen = (it, again) => {
@@ -6291,14 +7210,22 @@ body.ambient #grid {
       SC = null;
       clearTimeout(scT);
       pan.classList.remove("open");
-      restore(120);
+      if (TVG.on) TVG.refresh();
+      restore(30);
     };
+    let hid = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hid = Date.now();
+      else if (hid && Date.now() - hid > 6e5 && S.src === "plex" && S.lib && !PL.classList.contains("open") && !F.open) loadLib(S.lib).catch(() => {
+      });
+    });
+    if (/NegflixTV/.test(navigator.userAgent) && !NAT) setTimeout(() => toast2("Nouvelle version de l'app disponible : réinstalle NEGFLIX avec Downloader"), 6e3);
     let lastMove = 0;
     let ficheBtn = null;
     const isOK = (e) => e.key === "Enter" || e.key === "Select" || e.key === "Accept" || e.keyCode === 23 || e.keyCode === 13;
     const toGrid = () => {
-      snapTo2(G());
-      setTimeout(() => focus($("#tiles .tile")), 290);
+      snapTo2(1);
+      focus(TVG.el);
     };
     addEventListener("keydown", tvKey2, true);
     const firstIn = (el, sel) => setTimeout(() => {

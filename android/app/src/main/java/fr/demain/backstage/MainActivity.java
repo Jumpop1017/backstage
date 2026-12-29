@@ -12,11 +12,14 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import androidx.media3.ui.PlayerView;
+
 /** NEGFLIX pour Fire TV : le site en plein écran, piloté à la télécommande. */
 public class MainActivity extends Activity {
     private static final String URL = "https://jumpop1017.github.io/backstage/?tv=1";
     private WebView web;
     private FrameLayout root;
+    private NativePlayer player;
     private View custom;
     private WebChromeClient.CustomViewCallback customCb;
 
@@ -28,7 +31,12 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.BLACK);
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
+        PlayerView pv = new PlayerView(this);
+        pv.setFocusable(false);
+        pv.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        root.addView(pv, new FrameLayout.LayoutParams(-1, -1));   // la vidéo, derrière la page
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        player = new NativePlayer(this, web, pv);
         setContentView(root);
 
         WebSettings s = web.getSettings();
@@ -38,10 +46,15 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " BackstageTV/1.1 NegflixTV/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " BackstageTV/2.0 NegflixTV/2.0");
 
+        web.addJavascriptInterface(player, "NegNative");
+        if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return false; }
+            // seul le site NEGFLIX s'ouvre dans l'app : aucune autre page n'a accès au lecteur
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return !(url.startsWith("https://jumpop1017.github.io/") || BuildConfig.DEBUG);
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onShowCustomView(View v, CustomViewCallback cb) {
@@ -53,11 +66,13 @@ public class MainActivity extends Activity {
             }
         });
         web.requestFocus();
-        if (state != null) web.restoreState(state); else web.loadUrl(URL);
+        String url = URL;
+        if (BuildConfig.DEBUG && getIntent().hasExtra("url")) { url = getIntent().getStringExtra("url"); WebView.setWebContentsDebuggingEnabled(true); }
+        web.loadUrl(url);
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    @Override protected void onPause() { super.onPause(); if (player.active()) player.background(); else web.onPause(); }
+    @Override protected void onDestroy() { player.release(); web.destroy(); super.onDestroy(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 
     /** Touches lecture / avance / retour rapide de la télécommande, transmises au site */

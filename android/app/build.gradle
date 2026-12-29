@@ -7,7 +7,7 @@ android {
         minSdk 22
         targetSdk 34
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
-        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+        versionName "2.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
     signingConfigs {
         release {
@@ -19,6 +19,13 @@ android {
             keyPassword 'backstage-tv'
         }
     }
+    buildFeatures { buildConfig true }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies {
+    def m = '1.4.1'
+    implementation "androidx.media3:media3-exoplayer:$m"
+    implementation "androidx.media3:media3-exoplayer-hls:$m"
+    implementation "androidx.media3:media3-ui:$m"
 }
