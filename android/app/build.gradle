@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'fr.demain.backstage'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'fr.demain.backstage.tv'
+        minSdk 22
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    signingConfigs {
+        release {
+            // clé de signature de l'app : toujours la même, pour que les mises à jour s'installent par-dessus
+            storeFile file('../backstage-tv.p12')
+            storeType 'pkcs12'
+            storePassword 'backstage-tv'
+            keyAlias 'backstage'
+            keyPassword 'backstage-tv'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

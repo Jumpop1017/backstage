@@ -23,6 +23,22 @@ button,.av,a.btn{transition:scale .28s cubic-bezier(.3,1.6,.5,1)}
 .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{scale:.86}50%{scale:1.09}78%{scale:.98}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Mode télévision : sélection visible à la télécommande (style provisoire, en attendant le design TV) */
+body.tv{cursor:none}
+body.tv :focus{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 0 8px rgba(255,255,255,.18),0 0 34px rgba(255,255,255,.35)}
+body.tv .tile:focus{outline:none;box-shadow:none}
+body.tv .tile:focus .ph{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 40px rgba(255,255,255,.4);transform:scale(1.06)}
+body.tv .tile .ph{transition:transform .2s ease}
+body.tv.tv-car .card.sel{box-shadow:0 0 0 4px #fff,0 0 50px rgba(255,255,255,.45)}
+body.tv #pLand,body.tv .pvol,body.tv #prev,body.tv #next{display:none}
+#tvLink{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.82);backdrop-filter:blur(8px)}
+#tvLink.open{display:grid}
+.tvl{text-align:center;padding:48px 64px;border-radius:28px;background:#0d2427;max-width:760px}
+.tvl h2{font-size:40px;margin:0 0 18px}.tvl p{font-size:22px;opacity:.85;margin:8px 0}
+.tvl-url{font-family:Archivo,sans-serif;font-weight:800;font-size:44px;color:var(--acc,#7ff0e4);margin:6px 0 14px}
+.tvl-code{font-family:Archivo,sans-serif;font-weight:800;font-size:96px;letter-spacing:.18em;margin:10px 0 6px}
+.tvl-st{font-size:18px!important;opacity:.7!important;margin-bottom:22px!important}
 </style>
 </head>
 <body>
@@ -1408,6 +1424,174 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 S.all=demoItems();S.sel=2;apply();renderLibs();
 finishLogin().then(done=>{if(done)return;const acct=store.get('acct',null);if(acct)discover(acct);else if(S.cfg.url&&S.cfg.token)connect()});
 document.fonts?.ready.then(layout);
+
+/* ==================== Mode télévision (Fire TV, Android TV, ou ?tv=1 pour tester) ====================
+   Navigation à la télécommande : flèches, OK, Retour, touches lecture/avance/retour.
+   Le style reste volontairement sobre (contour de sélection) : le design TV viendra par-dessus. */
+const TVM=(()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.has('tv'))store.set('tv',q.get('tv')!=='0');
+  const s=store.get('tv',null);if(s!==null)return !!s;
+  return /\bAFT|Android TV|AndroidTV|GoogleTV|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|BackstageTV/i.test(navigator.userAgent);
+})();
+if(TVM){
+  document.body.classList.add('tv');
+  /* Les Fire TV annoncent un écran de 960×540 : on dessine la page en 1920×1080 puis on la réduit */
+  const vp=document.querySelector('meta[name=viewport]');
+  if(vp&&innerWidth<1600)vp.setAttribute('content','width=1920');
+  const FOC='button,a[href],input,select,summary,[tabindex]:not([tabindex="-1"])';
+  const isOpen=s=>{const e=$(s);return !!e&&e.classList.contains('open')};
+  const shown=e=>{
+    if(!e||e.disabled||e.closest('[hidden]'))return false;
+    const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;
+    if(e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;
+    const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;
+    if(e.closest('#tiles'))return true;                                   // la grille défile : toutes ses affiches comptent
+    return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+  };
+  const OVER='#fiche,#drawer,#sheet,#player,.menu,#tvLink';
+  function root(){
+    if(isOpen('#tvLink'))return $('#tvLink');
+    const m=document.querySelector('.menu.open');if(m)return m;
+    if(isOpen('#drawer'))return $('#drawer');
+    if(isOpen('#sheet'))return $('#sheet');
+    if(F.open)return fiche;
+    return document.body;
+  }
+  const cands=r=>[...r.querySelectorAll(FOC)].filter(e=>shown(e)&&(r!==document.body||!e.closest(OVER)));
+  function pick(a,dir,list){
+    const ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=Infinity;
+    for(const e of list){
+      const b=e.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2;let main,cross;
+      if(dir==='ArrowRight'){if(bx<=ax+2)continue;main=b.left-a.right;cross=Math.abs(by-ay)}
+      else if(dir==='ArrowLeft'){if(bx>=ax-2)continue;main=a.left-b.right;cross=Math.abs(by-ay)}
+      else if(dir==='ArrowDown'){if(by<=ay+2)continue;main=b.top-a.bottom;cross=Math.abs(bx-ax)}
+      else{if(by>=ay-2)continue;main=a.top-b.bottom;cross=Math.abs(bx-ax)}
+      const sc=Math.max(main,0)+cross*2.5;if(sc<bs){bs=sc;best=e}
+    }
+    return best;
+  }
+  let lastGood=null;
+  const focus=e=>{if(!e)return false;e.focus({preventScroll:true});if(!e.closest(OVER))lastGood=e;
+    if(e.closest('#tiles')||e.closest('#fiche'))e.scrollIntoView({block:'center',behavior:'smooth'});
+    document.body.classList.remove('tv-car');return true};
+  /* « mode carrousel » : rien n'a le focus, les flèches gauche/droite font défiler les affiches */
+  const carMode=()=>{if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();document.body.classList.add('tv-car')};
+  const inCar=()=>root()===document.body&&inHero()&&(!document.activeElement||document.activeElement===document.body);
+  const cardRect=()=>{const it=cur(),c=it&&cards.get(it.key);return c?c.getBoundingClientRect():{left:innerWidth/2-150,right:innerWidth/2+150,top:innerHeight/2-225,bottom:innerHeight/2+225,width:300,height:450}};
+  const inTop=e=>!!e.closest('#burger,#nav,#demo');
+  /* après la fermeture d'une couche, on revient sur ce qui était sélectionné (ou sur le carrousel) */
+  const restore=d=>setTimeout(()=>{if(lastGood&&document.contains(lastGood)&&shown(lastGood)&&!(inHero()&&lastGood.closest('#tiles')))focus(lastGood);else if(inHero())carMode();else focus($('#tiles .tile'))},d||450);
+
+  /* Retour : ferme la couche du dessus ; renvoie false quand il n'y a plus rien à fermer (l'app peut alors se fermer) */
+  window.bsBack=function(){
+    if(isOpen('#tvLink')){tvLinkClose();return true}
+    if($('#player').classList.contains('open')){closePlayer();restore(350);return true}
+    if(document.body.classList.contains('ambient')){exitAmbient();return true}
+    if(document.querySelector('.menu.open')){const ob=document.querySelector('#nav>button[aria-expanded="true"]');closeMenus();ob?focus(ob):restore(50);return true}
+    if(isOpen('#drawer')||isOpen('#sheet')){closeAll();restore(200);return true}
+    if(F.open){closeFiche();restore(480);return true}
+    if(!inHero()){snapTo(0);setTimeout(carMode,500);return true}
+    if(!document.body.classList.contains('tv-car')){carMode();return true}
+    return false;
+  };
+  /* Touches envoyées par l'app Android (lecture, avance, retour…) */
+  window.bsKey=k=>{tvKey({key:k,preventDefault(){},stopImmediatePropagation(){},target:document.body,synthetic:true})};
+
+  function playerKey(e){
+    const k=e.key;
+    if(k==='Enter'||k===' '||k==='MediaPlayPause'){vid.paused?vid.play():vid.pause()}
+    else if(k==='MediaPlay')vid.play();else if(k==='MediaPause')vid.pause();
+    else if(k==='ArrowRight'||k==='MediaFastForward'||k==='MediaTrackNext')pseek(k==='ArrowRight'?10:30);
+    else if(k==='ArrowLeft'||k==='MediaRewind'||k==='MediaTrackPrevious')pseek(k==='ArrowLeft'?-10:-30);
+    else if(k==='MediaStop'){closePlayer()}
+    wake();
+  }
+  function tvKey(e){
+    const k=e.key;
+    if(k==='Escape'||k==='GoBack'||k==='BrowserBack'||(k==='Backspace'&&!/INPUT|TEXTAREA/.test(e.target.tagName))){
+      if(window.bsBack()){e.preventDefault();e.stopImmediatePropagation()}return;
+    }
+    if($('#player').classList.contains('open')){
+      if(/^(Arrow|Media)|^(Enter| )$/.test(k)){e.preventDefault();e.stopImmediatePropagation();playerKey(e)}return;
+    }
+    if(document.body.classList.contains('ambient'))return;
+    if(/^Media(Play|PlayPause)$/.test(k)){e.preventDefault();e.stopImmediatePropagation();
+      if(F.open&&F.it)play(F.it,false);else openPlay(false);return}
+    if(!/^Arrow/.test(k)&&k!=='Enter')return;
+    const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&(k==='ArrowLeft'||k==='ArrowRight'))return;
+    const r=root();
+    if(r===document.body&&inCar()){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(k==='ArrowLeft')go(-1);else if(k==='ArrowRight')go(1);
+      else if(k==='Enter')sheet(cur());
+      else{const t=pick(cardRect(),k,cands(document.body).filter(x=>!x.closest('#tiles')));
+        if(t)focus(t);else if(k==='ArrowDown'){snapTo(G());setTimeout(()=>focus($('#tiles .tile')),520)}}
+      return;
+    }
+    if(k==='Enter')return;                                              // OK = clic natif sur l'élément sélectionné
+    e.preventDefault();e.stopImmediatePropagation();
+    const list=cands(r);
+    if(!a||a===document.body||!r.contains(a)){focus(list[0]);return}
+    const ar=a.getBoundingClientRect();
+    if(r===document.body){
+      if(a.closest('#tiles')){
+        const t=pick(ar,k,list.filter(x=>x.closest('#tiles')));
+        if(t){focus(t);return}
+        if(k==='ArrowUp'){snapTo(0);setTimeout(carMode,500);return}
+        if(k==='ArrowLeft'){focus(pick(ar,k,list));return}
+        return;
+      }
+      if(inHero()){
+        if(k==='ArrowUp'&&!inTop(a)){const t=pick(ar,k,list.filter(x=>!inTop(x)));if(t)focus(t);else carMode();return}
+        if(k==='ArrowDown'&&inTop(a)){carMode();return}
+        const t=pick(ar,k,list.filter(x=>!x.closest('#tiles')));
+        if(t){focus(t);return}
+        if(k==='ArrowDown'){snapTo(G());setTimeout(()=>focus($('#tiles .tile')),520)}
+        return;
+      }
+    }
+    focus(pick(ar,k,list));
+  }
+  addEventListener('keydown',tvKey,true);
+
+  /* Quand une couche s'ouvre, la sélection va sur son premier bouton */
+  const firstIn=(el,sel)=>setTimeout(()=>{const t=sel&&el.querySelector(sel);focus(t&&shown(t)?t:cands(el)[0])},480);
+  new MutationObserver(()=>{if(F.open&&fiche.classList.contains('show')&&!fiche.contains(document.activeElement))firstIn(fiche,'#fPlay')}).observe(fiche,{attributes:true,attributeFilter:['class']});
+  ['#drawer','#sheet'].forEach(s=>{const el=$(s);el&&new MutationObserver(()=>{if(el.classList.contains('open'))firstIn(el)}).observe(el,{attributes:true,attributeFilter:['class']})});
+  document.querySelectorAll('.menu').forEach(m=>new MutationObserver(()=>{if(m.classList.contains('open'))setTimeout(()=>focus(cands(m)[0]),60)}).observe(m,{attributes:true,attributeFilter:['class']}));
+  carMode();
+
+  /* ---------- Connexion Plex par code : la télé affiche un code, on le valide sur plex.tv/link ---------- */
+  const box=document.createElement('div');box.id='tvLink';box.setAttribute('role','dialog');
+  box.innerHTML='<div class="tvl"><h2 class="wide">Connexion à Plex</h2><p>Sur ton téléphone ou ton ordinateur, va sur</p><div class="tvl-url">plex.tv/link</div><p>et entre ce code :</p><div class="tvl-code" id="tvlCode">····</div><p class="tvl-st" id="tvlSt">Préparation du code…</p><button class="btn ghost" id="tvlX" type="button">Annuler</button></div>';
+  document.body.appendChild(box);
+  let LK=null;
+  function tvLinkClose(){box.classList.remove('open');if(LK){clearTimeout(LK.t);LK=null}}
+  async function plexLink(){
+    closeAll();box.classList.add('open');setTimeout(()=>focus($('#tvlX')),50);
+    const me=LK={t:0};
+    const fresh=async()=>{
+      $('#tvlSt').textContent='Préparation du code…';
+      const pin=await tv('/pins','POST');if(LK!==me)return;
+      me.pin=pin;me.until=Date.now()+((pin.expiresIn||900)*1000)-15000;
+      $('#tvlCode').textContent=pin.code;$('#tvlSt').textContent='En attente de validation…';
+    };
+    const poll=async()=>{
+      if(LK!==me)return;
+      try{
+        if(!me.pin||Date.now()>me.until)await fresh();
+        else{const p=await tv(`/pins/${me.pin.id}`);
+          if(p.authToken){tvLinkClose();store.set('acct',p.authToken);toast('Connecté à Plex');discover(p.authToken);return}}
+      }catch(err){$('#tvlSt').textContent='Plex ne répond pas, nouvel essai…'}
+      if(LK===me)me.t=setTimeout(poll,2000);
+    };
+    poll();
+  }
+  $('#tvlX').onclick=tvLinkClose;
+  $('#plexLogin').onclick=plexLink;
+  const note=$('#plexLogin').nextElementSibling;if(note&&note.classList.contains('note'))note.textContent='Un code s\'affiche : valide-le sur plex.tv/link depuis ton téléphone. Ton serveur est ensuite trouvé tout seul.';
+}
 }
 </script>
 </body>
